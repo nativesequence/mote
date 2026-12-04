@@ -45,7 +45,7 @@ const fragmentShader = /* glsl */ `
     float alpha = clamp((core + inner * 0.72 + corona * 0.55 + rays * 0.65) * smoothstep(1.0, 0.68, r), 0.0, 1.0);
     if (alpha < 0.008) discard;
 
-    gl_FragColor = vec4(col, alpha);
+    gl_FragColor = vec4(clamp(col, vec3(0.0), vec3(6.0)), alpha);
   }
 `;
 

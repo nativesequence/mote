@@ -50,7 +50,7 @@ function createPorcelainSkinMaterial() {
         // Soft wrap-around subsurface diffuse (true porcelain/soft-vinyl skin feel!)
         float wrapKey  = clamp((dot(N, LKey) + 0.45) / 1.45, 0.0, 1.0);
         float wrapFill = clamp((dot(N, LFill) + 0.35) / 1.35, 0.0, 1.0);
-        float rim      = pow(1.0 - NdotV, 2.8);
+        float rim      = pow(max(1.0 - NdotV, 1e-4), 2.8);
 
         // Linear-space MOTE.png warm porcelain-lavender skin palette
         vec3 shadowMauve = vec3(0.14, 0.10, 0.14);
@@ -61,8 +61,9 @@ function createPorcelainSkinMaterial() {
         vec3 col = mix(shadowMauve, midLavender, smoothstep(0.0, 0.65, wrapKey));
         col = mix(col, warmCream, smoothstep(0.45, 1.0, wrapKey) * 0.82);
 
-        // Subsurface rosy blush band along the terminator (shadow-to-light boundary)
-        float terminator = exp(-pow((dot(N, LKey) - 0.08) * 3.2, 2.0));
+        // Subsurface rosy blush band along the terminator (using t*t instead of pow(negative, 2.0) to prevent Metal/GPU NaN!)
+        float termDist = (dot(N, LKey) - 0.08) * 3.2;
+        float terminator = exp(-(termDist * termDist));
         col += sssPeach * terminator * 0.24;
 
         // Soft cool-lilac fill & gentle pearlescent edge sheen
@@ -71,7 +72,7 @@ function createPorcelainSkinMaterial() {
 
         // Subtle satin porcelain highlight
         vec3 H = normalize(LKey + V);
-        float spec = pow(max(dot(N, H), 0.0), 34.0) * 0.18;
+        float spec = pow(max(dot(N, H), 1e-4), 34.0) * 0.18;
         col += vec3(0.92, 0.82, 0.82) * spec;
 
         // Subtle upward darkening near ankles/ground contact so feet sit solidly in the shadow
@@ -79,7 +80,7 @@ function createPorcelainSkinMaterial() {
         col *= mix(0.68, 1.0, groundAO);
         col *= mix(1.0, 0.86, uDarkMode);
 
-        gl_FragColor = vec4(col, 1.0);
+        gl_FragColor = vec4(clamp(col, vec3(0.0), vec3(4.0)), 1.0);
       }
     `,
     side: THREE.FrontSide,

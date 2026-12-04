@@ -166,7 +166,7 @@ function boot() {
     requestAnimationFrame(tick);
     const rawDt = (now - lastTime) * 0.001;
     lastTime = now;
-    const dt = Math.min(rawDt, 0.05);
+    const dt = Math.max(0, Math.min(rawDt, 0.05));
     elapsed += dt;
 
     cameraRig.update(dt);

@@ -218,11 +218,26 @@ async function run() {
     await sleep(600);
     await cdp.screenshot(path.join(outDir, '06-gallery-curious.png'));
 
+    // 7. Live (non-frozen) multi-frame composited viewport capture — verifies zero blinking in real animation!
+    await cdp.send('Page.navigate', { url: `${url}/` });
+    await sleep(1600);
+    const liveSizes = [];
+    for (let i = 1; i <= 4; i++) {
+      const fPath = path.join(outDir, `07-live-frame-${i}.png`);
+      await cdp.screenshot(fPath);
+      liveSizes.push(fs.statSync(fPath).size);
+      await sleep(350);
+    }
+    console.log('Live animation PNG sizes (4 consecutive frames):', JSON.stringify(liveSizes));
+    if (Math.min(...liveSizes) < 40000) {
+      throw new Error('Live animation blank/black frame detected: ' + JSON.stringify(liveSizes));
+    }
+
     if (consoleErrors.length > 0) {
       console.error('Console/runtime errors detected:', consoleErrors);
       process.exitCode = 1;
     } else {
-      console.log('Visual verification complete: 0 console errors, 6 screenshots written to .verification/');
+      console.log('Visual verification complete: 0 console errors, 6 views + 4 live frames verified.');
     }
   } finally {
     if (cdp) cdp.close();

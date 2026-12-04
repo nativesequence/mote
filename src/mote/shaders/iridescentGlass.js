@@ -109,8 +109,8 @@ const fragmentShader = /* glsl */ `
     float NdotV = clamp(abs(dot(N, V)), 0.0, 1.0);
 
     // Physical thick-glass Fresnel bands: clear interior, refractive mid-band, blazing liquid rim
-    float fresnelMid   = pow(1.0 - NdotV, 1.9);
-    float fresnelSharp = pow(1.0 - NdotV, 4.2);
+    float fresnelMid   = pow(max(1.0 - NdotV, 1e-4), 1.9);
+    float fresnelSharp = pow(max(1.0 - NdotV, 1e-4), 4.2);
     float glassBodyBand = smoothstep(0.10, 0.52, 1.0 - NdotV) * (1.0 - fresnelSharp * 0.7);
 
     float filmShift = vLocalPos.y * 1.35 + vLocalPos.x * 0.95 + sin(uTime * 0.3 + vLocalPos.z * 2.2) * 0.18;
@@ -127,11 +127,11 @@ const fragmentShader = /* glsl */ `
     vec3 HRim  = normalize(LRim + V);
     vec3 HLow  = normalize(LLow + V);
 
-    float specSharp = pow(max(dot(N, HKey), 0.0), 96.0);
-    float specSilky = pow(max(dot(N, HKey), 0.0), 16.0) * 0.24;
-    float specFill  = pow(max(dot(N, HFill), 0.0), 32.0) * 0.28;
-    float specRim   = pow(max(dot(N, HRim), 0.0), 18.0) * 0.34;
-    float specBounce = pow(max(dot(N, HLow), 0.0), 12.0) * 0.22;
+    float specSharp  = pow(max(dot(N, HKey),  1e-4), 96.0);
+    float specSilky  = pow(max(dot(N, HKey),  1e-4), 16.0) * 0.24;
+    float specFill   = pow(max(dot(N, HFill), 1e-4), 32.0) * 0.28;
+    float specRim    = pow(max(dot(N, HRim),  1e-4), 18.0) * 0.34;
+    float specBounce = pow(max(dot(N, HLow),  1e-4), 12.0) * 0.22;
 
     // Crucial Pixar/Octane optical glass trick:
     // Thick curved glass absorbs/refracts a subtle cool-violet/indigo shadow right inside folds & flutes,
@@ -194,7 +194,7 @@ const fragmentShader = /* glsl */ `
     }
 
     alpha = clamp(alpha, 0.03, 0.94);
-    gl_FragColor = vec4(col, alpha);
+    gl_FragColor = vec4(clamp(col, vec3(0.0), vec3(6.0)), alpha);
   }
 `;
 

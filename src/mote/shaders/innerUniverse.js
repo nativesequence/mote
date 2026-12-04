@@ -80,7 +80,7 @@ const fragmentShader = /* glsl */ `
     vec3 starOffset = (rnd - 0.5) * 0.66;
     float dist = length(local - starOffset);
 
-    float size = mix(0.022, 0.088, pow(rnd.x, 3.0));
+    float size = mix(0.022, 0.088, pow(max(rnd.x, 1e-4), 3.0));
     float twinkle = 0.72 + 0.28 * sin(time * (2.0 + rnd.y * 3.8) + rnd.z * 6.2831);
     float mask = step(1.0 - clamp(uStarDensity * densityBoost, 0.0, 0.94), rnd.z);
 
@@ -105,8 +105,8 @@ const fragmentShader = /* glsl */ `
     float NdotV = clamp(dot(N, V), 0.0, 1.0);
 
     // Blown-glass Fresnel curve: deep obsidian center, crisp crystal-bubble reflections at edges!
-    float fresnelMid   = pow(1.0 - NdotV, 2.3);
-    float fresnelSharp = pow(1.0 - NdotV, 5.2);
+    float fresnelMid   = pow(max(1.0 - NdotV, 1e-4), 2.3);
+    float fresnelSharp = pow(max(1.0 - NdotV, 1e-4), 5.2);
 
     vec3 viewRay = normalize(vWorldPos - cameraPosition);
     vec3 refracted = refract(viewRay, N, 0.74);
@@ -122,8 +122,8 @@ const fragmentShader = /* glsl */ `
 
     float n1 = fbm(nebPos1);
     float n2 = fbm(nebPos2 + vec3(n1 * 1.55));
-    float ridge = pow(clamp(1.0 - abs(n2 * 2.0 - 1.0), 0.0, 1.0), 3.0);
-    float filament = pow(clamp(1.0 - abs(n1 * 2.0 - 1.0), 0.0, 1.0), 4.2);
+    float ridge = pow(max(clamp(1.0 - abs(n2 * 2.0 - 1.0), 0.0, 1.0), 1e-4), 3.0);
+    float filament = pow(max(clamp(1.0 - abs(n1 * 2.0 - 1.0), 0.0, 1.0), 1e-4), 4.2);
 
     // Ultra-rich obsidian-indigo & jewel-sapphire-violet nebula core (matched directly to MOTE.png's crystal skin!)
     vec3 deepObsidian  = vec3(0.0015, 0.0012, 0.008);
@@ -136,7 +136,7 @@ const fragmentShader = /* glsl */ `
     vec3 col = mix(deepObsidian, midnightBlue, smoothstep(0.22, 0.78, n1));
     col = mix(col, jewelViolet, smoothstep(0.45, 0.85, n2) * 0.85);
     col += magentaNebula * ridge * 0.48;
-    col += sapphireMist * pow(n1 * n2, 1.65) * 0.95;
+    col += sapphireMist * pow(max(n1 * n2, 1e-4), 1.65) * 0.95;
 
     // Subtle swirling golden cosmic veins/filaments inside the body & thighs (exact MOTE.png detail!)
     col += goldenDust * filament * mix(0.68, 0.18, uIsHead) * (0.45 + 0.55 * smoothstep(0.4, 0.85, n2));
@@ -172,22 +172,22 @@ const fragmentShader = /* glsl */ `
     // Crisp liquid-crystal specular glints (sharp curved bubble reflections, never milky wash!)
     vec3 L1 = normalize(vec3(-0.48, 0.78, 0.66));
     vec3 H1 = normalize(L1 + V);
-    float spec1 = pow(max(dot(N, H1), 0.0), 180.0) * 0.88;
+    float spec1 = pow(max(dot(N, H1), 1e-4), 180.0) * 0.88;
 
     vec3 L2 = normalize(vec3(0.66, 0.34, 0.58));
     vec3 H2 = normalize(L2 + V);
-    float spec2 = pow(max(dot(N, H2), 0.0), 88.0) * 0.32;
+    float spec2 = pow(max(dot(N, H2), 1e-4), 88.0) * 0.32;
 
     vec3 L3 = normalize(vec3(-0.22, -0.62, 0.72));
     vec3 H3 = normalize(L3 + V);
-    float spec3 = pow(max(dot(N, H3), 0.0), 48.0) * 0.28 * (1.0 - uIsHead);
+    float spec3 = pow(max(dot(N, H3), 1e-4), 48.0) * 0.28 * (1.0 - uIsHead);
 
     col += vec3(1.12, 1.08, 1.22) * spec1;
     col += vec3(0.65, 0.72, 1.12) * spec2;
     col += vec3(1.05, 0.70, 0.44) * spec3;
     col *= uBrightness;
 
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(clamp(col, vec3(0.0), vec3(6.0)), 1.0);
   }
 `;
 

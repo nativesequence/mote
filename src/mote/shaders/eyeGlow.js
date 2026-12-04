@@ -29,7 +29,7 @@ const fragmentShader = /* glsl */ `
     float endTaper = sqrt(max(0.0, 1.0 - nx * nx));
 
     float centerCurve = archHeight * (1.0 - nx * nx * 1.12) - 0.04;
-    float halfThick = mix(0.068, 0.078, delight) * pow(endTaper, 0.68) * (1.0 - blink * 0.85);
+    float halfThick = mix(0.068, 0.078, delight) * pow(max(endTaper, 1e-4), 0.68) * (1.0 - blink * 0.85);
     halfThick = max(halfThick, 0.006 * endTaper);
 
     float dy = p.y - centerCurve;
@@ -137,7 +137,7 @@ const fragmentShader = /* glsl */ `
     float alpha = clamp(eyeCore + eyeMid * 0.78 + eyeHalo * 0.75 + smileCore + smileHalo * 0.58 + blush, 0.0, 1.0);
     if (alpha < 0.004) discard;
 
-    gl_FragColor = vec4(col, alpha);
+    gl_FragColor = vec4(clamp(col, vec3(0.0), vec3(6.0)), alpha);
   }
 `;
 

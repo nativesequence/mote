@@ -80,10 +80,11 @@ const cycloramaFragment = /* glsl */ `
     vec3 col = mix(uMidColor, uTopColor, smoothstep(-0.05, 0.62, h));
     col = mix(col, uFloorColor, smoothstep(0.05, -0.32, h));
 
-    float backSpot = exp(-pow(length(dir.xy - vec2(0.0, 0.02)) * 2.1, 2.0));
+    float dSpot = length(dir.xy - vec2(0.0, 0.02)) * 2.1;
+    float backSpot = exp(-(dSpot * dSpot));
     col = mix(col, uHorizonGlow, backSpot * 0.22);
 
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(clamp(col, vec3(0.0), vec3(4.0)), 1.0);
   }
 `;
 
@@ -207,7 +208,12 @@ export class SceneManager {
 
   _buildPostProcessing() {
     const { profile } = this.config;
-    this.useBloom = profile.bloom;
+    const gl = this.renderer.getContext();
+    const supportsHalfFloatRT =
+      this.renderer.capabilities.isWebGL2 &&
+      Boolean(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+
+    this.useBloom = profile.bloom && supportsHalfFloatRT;
     if (!this.useBloom) {
       this.composer = null;
       return;
@@ -215,13 +221,10 @@ export class SceneManager {
 
     const width = window.innerWidth;
     const height = window.innerHeight;
-    const renderTarget = new THREE.WebGLRenderTarget(width, height, {
-      type: THREE.HalfFloatType,
-      samples: 4,
-    });
+    const dpr = Math.min(window.devicePixelRatio || 1, profile.maxDpr);
 
-    this.composer = new EffectComposer(this.renderer, renderTarget);
-    this.composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.maxDpr));
+    this.composer = new EffectComposer(this.renderer);
+    this.composer.setPixelRatio(dpr);
     this.composer.setSize(width, height);
 
     const renderPass = new RenderPass(this.scene, this.camera);
@@ -232,6 +235,9 @@ export class SceneManager {
       profile.bloomThreshold
     );
     const outputPass = new OutputPass();
+    outputPass.needsSwap = false;
+    outputPass.material.depthTest = false;
+    outputPass.material.depthWrite = false;
 
     this.composer.addPass(renderPass);
     this.composer.addPass(this.bloomPass);

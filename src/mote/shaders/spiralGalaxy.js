@@ -55,8 +55,8 @@ const fragmentShader = /* glsl */ `
     float twist = 7.4 * log(r + 0.065);
     float spiralAngle = angle + twist - spin;
 
-    float armPrimary   = pow(0.5 + 0.5 * cos(spiralAngle * 2.0), 2.8);
-    float armSecondary = pow(0.5 + 0.5 * cos(spiralAngle * 4.0 + 0.8), 3.8);
+    float armPrimary   = pow(max(0.5 + 0.5 * cos(spiralAngle * 2.0), 1e-4), 2.8);
+    float armSecondary = pow(max(0.5 + 0.5 * cos(spiralAngle * 4.0 + 0.8), 1e-4), 3.8);
 
     vec2 nebCoord = vec2(cos(spiralAngle) * r, sin(spiralAngle) * r) * 4.4;
     float n = fbm(nebCoord + vec2(spin * 0.12, -spin * 0.08));
@@ -96,7 +96,7 @@ const fragmentShader = /* glsl */ `
     float alpha = clamp(max(discAlpha * (0.58 + 0.42 * armPrimary), lightAlpha) * smoothstep(1.0, 0.72, r), 0.0, 0.97);
 
     if (alpha < 0.01) discard;
-    gl_FragColor = vec4(col, alpha);
+    gl_FragColor = vec4(clamp(col, vec3(0.0), vec3(6.0)), alpha);
   }
 `;
 

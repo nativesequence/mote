@@ -25,8 +25,8 @@ Always reconcile documented state against the actual git branches, commits, sour
 - **Visual Canon is Non-Negotiable**: `docs/reference/MOTE.png` ("A 2" — MOTE B: The Living Universe) is the canonical design target. Do not redesign MOTE into an unrelated silhouette, robot, blob, or generic mascot.
 - **Strict Isolation**: Never modify the Things Unimagined (`nativesequence/things-unimagined`) or Native Sequence (`nativesequence/native-sequence`) production websites or deployment configs from work in this repository. All MOTE previews deploy strictly from `nativesequence/mote`.
 - **No Unjustified Restarts**: Preserve working architecture, shader experiments, and established creative decisions. Refactor only with documented evidence in `DECISIONS.md` and `EXPERIMENTS.md`.
-- **Visual Verification Required**: Any geometry, shader, lighting, or animation change MUST be visually verified via `npm run build && npm run verify` (headless Chrome screenshots compared against `docs/reference/MOTE.png`) before committing.
-- **Zero Console/Shader Errors**: Never commit code that emits WebGL shader compilation warnings/errors or runtime console errors.
+- **Visual Verification Required**: Any geometry, shader, lighting, or animation change MUST be visually verified via `npm run build && npm run verify` (headless Chrome screenshots + live multi-frame stability check compared against `docs/reference/MOTE.png`) before committing.
+- **Zero Console/Shader Errors & Strict GLSL NaN Safety**: Never commit code that emits WebGL shader warnings/errors, runtime console errors, or unsafe GLSL `pow(x, y)` where `x <= 0` (always use `t * t` for squaring or `pow(max(x, 1e-4), y)` and clamp HDR outputs before `gl_FragColor`). Keep `samples: 0` on `HalfFloatType` `EffectComposer` ping-pong targets for Safari/Metal stability.
 
 ## Mandatory Session End Protocol
 

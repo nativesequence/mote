@@ -29,3 +29,15 @@
   - Upgraded `innerUniverse.js` to deep obsidian-indigo blown crystal with swirling golden cosmic veins, vivid 5-layer diamond stars, and icy-blue/champagne curved glass reflections.
   - Replaced chalky white feet/hands with a custom subsurface-scattered porcelain-lavender skin shader (`createPorcelainSkinMaterial`), added pointed crystal ankle petals, plump crystal thighs, luminous bell sleeves, inner ear-scroll orb, back-crowning halo ring, and canonical 3/4 heroic stance.
 - **Status**: Verifying visually in V4 captures.
+
+## EXP-006: Live Preview Blinking Root-Cause Fix — GLSL `pow(negative, 2.0)` NaN + HalfFloat MSAA Ping-Pong (2026-12-04)
+- **Symptom**: Live preview (`https://nativesequence.github.io/mote/`) blinked/flickered continuously on real hardware GPUs (Apple Metal / Safari / ANGLE), while static SwiftShader captures looked fine.
+- **Root Causes Identified**:
+  1. **Alternating-frame `EffectComposer` / `OutputPass` depth-test & buffer-swap blanking**: `OutputPass` defaulted to `needsSwap = true`, `depthTest = true`, and `depthWrite = true` while rendering a fullscreen quad to the screen framebuffer without clearing depth, AND swapping between `renderTarget1`/`renderTarget2` every frame — causing `nullDraw: 1` to render `[220,210,215,255]` and `nullDraw: 2` (Frame 1 of `requestAnimationFrame`) to output `[0,0,0,0]`, making the live preview blink on/off!
+  2. **Hardware-GPU GLSL `NaN` hazards**: `BodyBuilder.js` (`createPorcelainSkinMaterial`) computed `exp(-pow((dot(N, LKey) - 0.08) * 3.2, 2.0))`, passing negative bases into GLSL `pow(x, 2.0)` on shadow-side pixels, plus `pow(0.0, y)` edge cases across custom shaders that can poison HalfFloat `UnrealBloomPass`.
+  3. **Unclamped negative Frame-1 `dt`**: `requestAnimationFrame(now)` timestamp on Frame 1 can precede `performance.now()`, producing negative `dt` in `tick(now)`.
+- **Fix**:
+  - Used native `new EffectComposer(this.renderer)` HalfFloat targets (no mismatched manual MSAA FBO), set `outputPass.needsSwap = false`, `outputPass.material.depthTest = false`, `outputPass.material.depthWrite = false`.
+  - Replaced `pow(..., 2.0)` with direct squaring (`t * t`), clamped all GLSL `pow()` bases to `max(x, 1e-4)`, clamped all custom shader outputs (`clamp(col, 0.0, 6.0)`), and clamped `dt = Math.max(0, Math.min(rawDt, 0.05))`.
+  - Added a live non-frozen 4-frame composited screenshot stability gate (`07-live-frame-1..4.png`) to `scripts/verify-visual.mjs`.
+- **Status**: Adopted and enforced as a permanent rendering guardrail.
