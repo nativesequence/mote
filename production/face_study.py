@@ -97,7 +97,7 @@ pupil = material("Pupil depth",(.007,.0025,.004),.17)
 iris = material("Iris | radial violet and amber stroma",(.13,.035,.07),.27)
 color = iris.node_tree.nodes.new("ShaderNodeVertexColor")
 color.layer_name = "Stroma"
-iris.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = .09
+iris.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = .015
 iris.node_tree.links.new(color.outputs[0],iris.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 cornea = material("Clear cornea | air interface",(.998,.995,.99),.035)
 bs = cornea.node_tree.nodes["Principled BSDF"]
@@ -116,7 +116,7 @@ def cranium(u,v):
     y = -.54*r*cos(u)
     def relief(cx,cz,sx,sz):
         return exp(-((abs(x)-cx)/sx)**2-((z-cz)/sz)**2)
-    y -= front*(.075*relief(.40,-.14,.27,.20)+.077*relief(0,-.23,.31,.14)
+    y -= front*(.107*relief(.39,-.135,.244,.166)+.077*relief(0,-.23,.31,.14)
                 +.021*relief(0,.012,.11,.105)+.069*relief(0,-.027,.105,.058)
                 +.015*relief(.068,-.053,.045,.035)+.037*relief(.28,.26,.20,.10))
     return Vector((x,y,z))
@@ -165,7 +165,7 @@ def orbit_vector(side,p):
 def lid_point(side,ang):
     C,S=cos(ang),sin(ang)
     dx=.203*C
-    dz=(.172 if S>0 else .099)*S-.058*C*C-.014*C*side
+    dz=(.172 if S>0 else .120)*S-.041*C*C-.014*C*side
     depth=-ry*sqrt(max(.002,1-(dx/rx)**2-(dz/rz)**2))
     return Vector((side*ex,ey,ez))+orbit_vector(side,(dx,depth-.001,dz))
 def front_of_eye(side,x,z):
@@ -189,8 +189,8 @@ for a,b,c,d,side in patches:
         if side:
             target.append(lid_point(side,ang))
         else:
-            x = .158*C*(1+.105*S)
-            z = -.161+.032*C*C+(.012 if S>0 else .106)*S
+            x = .146*C*(1+.105*S)
+            z = -.161+.032*C*C+(.026 if S>0 else .117)*S
             target.append(at_surface(x,z))
     prev = outside
     for t in (.28,.56,.78,.92,1):
@@ -208,9 +208,10 @@ for a,b,c,d,side in patches:
         strip(prev,row)
         prev = row
     if side:
-        lid = [q+Vector((0,-.003,-.001)) for q,ang in zip(target,angles) if sin(ang)>-.001]
-        stroke("Upper eyelid margin "+str(side),sorted(lid,key=lambda p:p.x),lash,.014,
-               [sin(pi*(i+.35)/(len(lid)-.3))**.6 for i in range(len(lid))])
+        angles=[i*pi/40 for i in range(41)]
+        lid=[lid_point(side,ang)+Vector((0,-.003,0)) for ang in angles]
+        taper=[.08+.92*sin(ang)**.54 for ang in angles]
+        stroke("Upper eyelid margin "+str(side),lid,lash,.015,taper)
     else:
         inner = [put(q+Vector((-.035*q.x,.013,-.001))) for q in target]
         strip(prev,inner)
@@ -225,9 +226,9 @@ for a,b,c,d,side in patches:
 head = mesh("M2 | continuous facial sculpt",pts,faces,skin,2)
 complexion = head.data.color_attributes.new(name="Complexion",type="FLOAT_COLOR",domain="POINT")
 for i,(x,y,z) in enumerate(pts):
-    blush = exp(-((abs(x)-.41)/.19)**2-((z+.090)/.10)**2)*max(0,min(1,-y*2))
+    blush = exp(-((abs(x)-.40)/.185)**2-((z+.090)/.085)**2)*max(0,min(1,-y*2))
     nose = exp(-(x/.11)**2-((z+.047)/.069)**2)*max(0,-y)
-    complexion.data[i].color = (.89+.06*blush,.541-.285*blush-.11*nose,.356-.144*blush-.08*nose,1)
+    complexion.data[i].color = (.83+.065*blush,.481-.28*blush-.11*nose,.295-.11*blush-.06*nose,1)
 
 def globe(name, center, scale, mat):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=64,ring_count=36,location=center)
@@ -239,10 +240,10 @@ def globe(name, center, scale, mat):
         f.use_smooth=True
     return ob
 
-tongue_mat = material("Rose tongue",(.57,.15,.135),.41)
+tongue_mat = material("Rose tongue",(.62,.155,.12),.41)
 teeth_mat = material("Soft ivory tooth band",(.96,.81,.62),.32)
 base_y = at_surface(0,-.229).y
-globe("Rounded tongue visible behind lip",(0,base_y+.067,-.240),(.090,.028,.037),tongue_mat)
+globe("Rounded tongue visible behind lip",(0,base_y+.059,-.250),(.090,.028,.037),tongue_mat)
 base_y = at_surface(0,-.155).y
 globe("Upper incisor arc",(0,base_y+.055,-.136),(.132,.038,.031),teeth_mat)
 
@@ -293,8 +294,34 @@ for side in (-1,1):
         for source,dest in [(fresnel.outputs[0],mix.inputs[0]),(cn.new("ShaderNodeBsdfTransparent").outputs[0],mix.inputs[1]),(reflection.outputs[0],mix.inputs[2]),(mix.outputs[0],cn["Material Output"].inputs["Surface"])]:
             cornea.node_tree.links.new(source,dest)
     rings = [.0005,.14,.29,.45,.57,.70,.78]
-    cp = [optical_point(r,2*pi*i/n,.0015+.013*(1-(r/.78)**2)) for r in rings for i in range(n)]
-    mesh("Corneal tear interface "+str(side),cp,quads[:(len(rings)-1)*n],cornea)
+    cp = [optical_point(r,2*pi*i/n,.001+.006*(1-(r/.78)**2)) for r in rings for i in range(n)]
+    film=mesh("Corneal tear interface "+str(side),cp,quads[:(len(rings)-1)*n],cornea)
+    film.visible_shadow=False
+    # Reflected studio cards are genuine scene geometry. Their positions are
+    # calibrated against the hero camera, and their reflections move with view.
+    import json
+    hero_pose=json.loads((ROOT/"production/hero-camera.json").read_text())
+    r,angle=.31,2.12
+    def corneal_surface(r,a):
+        return optical_point(r,a,.001+.006*(1-(r/.78)**2))
+    q=corneal_surface(r,angle)
+    dr=corneal_surface(r+.001,angle)-q
+    da=corneal_surface(r,angle+.001)-q
+    normal=dr.cross(da).normalized()
+    towards=(Vector(hero_pose["camera_location"])-q).normalized()
+    ray=(2*normal.dot(towards)*normal-towards).normalized()
+    location=q+ray*2
+    tang=ray.cross(Vector((0,0,1))).normalized()
+    bitang=ray.cross(tang).normalized()
+    cardmat=material("Reflected studio window "+str(side),(1,1,1))
+    cardbs=cardmat.node_tree.nodes["Principled BSDF"]
+    cardbs.inputs["Emission Color"].default_value=(1,.92,.81,1)
+    cardbs.inputs["Emission Strength"].default_value=30
+    cardmesh=mesh("Studio | eye reflection card "+str(side),
+                  [location+.116*(tang*cos(i*pi/20)+bitang*sin(i*pi/20)) for i in range(40)],
+                  [tuple(range(40))],cardmat)
+    cardmesh.visible_camera=cardmesh.visible_diffuse=cardmesh.visible_shadow=False
+    cardmesh.visible_transmission=cardmesh.visible_volume_scatter=False
     browpoints = [cranium(side*u,v)+Vector((0,-.008,0)) for u,v in [(.23,.463),(.34,.501),(.47,.51),(.595,.467),(.696,.416)]]
     stroke("Soft brow "+str(side),browpoints,brow,.024,[.20,.75,1,.69,.12])
     # Small paired nostril accents follow the cap of the modeled nose.
@@ -407,9 +434,9 @@ for side,label,reference in [
                                ["outer","inner","upper","lower"],reference):
         landmark(label+" "+name,lid_point(side,angle),ref)
 landmark("nose tip",at_surface(0,-.030),[372,228])
-landmark("smile near",at_surface(-.158,-.129),[357,253])
-landmark("smile far",at_surface(.158,-.129),[396,242])
-landmark("lower lip",at_surface(0,-.267),[380,278])
+landmark("smile near",at_surface(-.146,-.129),[357,253])
+landmark("smile far",at_surface(.146,-.129),[396,242])
+landmark("lower lip",at_surface(0,-.278),[380,278])
 if "--landmarks" in __import__("sys").argv:
     (ROOT/"production/hero-landmarks.json").write_text(json.dumps(observations,indent=2)+"\n")
     raise SystemExit(0)
@@ -418,6 +445,8 @@ hc=camera("Hero registered",config["camera_location"],(0,0,0),config["ortho_scal
 hc.rotation_euler=Matrix([config["right"],config["up"],config["out"]]).transposed().to_euler()
 import sys
 sys.path.insert(0,str(ROOT/"production"))
+from facial_groom import add_velvet
+add_velvet(head,material)
 from hood_fit import make_hood
 make_hood(mesh,stroke,material)
 scene.camera=hc
@@ -432,4 +461,4 @@ bpy.context.view_layer.objects.active = head
 for area_ui in bpy.context.screen.areas:
     if area_ui.type=="VIEW_3D":
         area_ui.spaces.active.region_3d.view_perspective="CAMERA"
-bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"assets/mote/source/M2-anatomy-005.blend"),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"assets/mote/source/M2-anatomy-006.blend"),compress=True)

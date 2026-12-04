@@ -12,7 +12,7 @@ if target.exists():
 target.parent.mkdir(parents=True,exist_ok=True)
 bpy.ops.object.select_all(action="DESELECT")
 for ob in bpy.context.scene.objects:
-    if ob.type in {"MESH","CURVE"} and ob.name not in {"Studio sweep","Infinity cove"}:
+    if ob.type in {"MESH","CURVE"} and not ob.name.startswith("Studio |") and ob.name not in {"Studio sweep","Infinity cove"}:
         ob.select_set(True)
 bpy.ops.export_scene.gltf(filepath=str(target),export_format="GLB",use_selection=True,
                           export_apply=True,export_animations=False)

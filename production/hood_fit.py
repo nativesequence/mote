@@ -1,6 +1,7 @@
 """Removable Phase 1 cowl fitting, independent of finished costume and ornament."""
 from math import sin,cos,pi
 import bpy
+from mathutils.bvhtree import BVHTree
 from mathutils import Vector
 
 
@@ -20,6 +21,8 @@ def make_hood(mesh,stroke,material):
         for step in range(6):
             u=step/6
             rail.append(.5*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u**3))
+    deps=bpy.context.evaluated_depsgraph_get()
+    cranial_surface=BVHTree.FromObject(bpy.data.objects["M2 | continuous facial sculpt"],deps)
     rings=[]
     for index,(depth,x_scale,z_scale,z_lift) in enumerate([
         (-.53,1,1,0),(-.52,1.013,1.012,.002),(-.47,1.026,1.065,.012),
@@ -30,8 +33,14 @@ def make_hood(mesh,stroke,material):
         for j,(x,z) in enumerate(rail):
             t=j/len(rail)*2*pi
             drape=(.014*sin(5*t+index*.27)+.011*sin(9*t-index*.23))*sin(pi*index/12)
-            ring.append((x*(x_scale+drape),depth+.13*abs(x)**1.8+.036*sin(t)*cos(t),
+            point=Vector((x*(x_scale+drape),depth+.13*abs(x)**1.8+.036*sin(t)*cos(t),
                          z*z_scale+z_lift+drape*sin(t)))
+            axis=Vector((0,point.y,0))
+            radial=point-axis
+            hit,_,_,distance=cranial_surface.ray_cast(axis,radial.normalized())
+            if hit is not None and radial.length<distance+.072:
+                point=axis+radial.normalized()*(distance+.072)
+            ring.append(tuple(point))
         rings.append(ring)
     N=len(rail)
     faces=[(i*N+j,i*N+(j+1)%N,(i+1)*N+(j+1)%N,(i+1)*N+j) for i in range(len(rings)-1) for j in range(N)]

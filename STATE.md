@@ -1,5 +1,5 @@
-# Phase 1, revision 005
+# Phase 1, revision 006
 
-Saved oblique orbital assemblies, removable hood fitting, four neutral renders and registered hero comparison.
+Saved cheek sculpt, clear cowl fit, native velvet groom and registered hero evidence.
 
-Open task: Correct cowl clearance, lower lid contour, cheek volume and eye reflections. Signature clothing, finished body, full material development and the static gate remain outstanding.
+Open task: Fit both eye openings against the hero and front contours and establish a common gaze target. Signature clothing, finished body, full material development and the static gate remain outstanding.

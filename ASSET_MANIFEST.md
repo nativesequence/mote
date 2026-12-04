@@ -15,3 +15,4 @@ The user designates MOTE as original Things Unimagined IP. No third-party redist
 | assets/mote/comparisons/*.png | Contact sheets of locked crop and actual render via production/compare.py. |
 | production/assets.sha256 | Exact per-file integrity ledger for all rebirth art, native sources and outputs. |
 | assets/mote/exports/diagnostics/M2-anatomy-004.glb | Geometry interchange test, reimported in Blender. No runtime or cinematic approval. Native source and shaders in the corresponding .blend. |
+| production/facial_groom.py, production/hood_fit.py | Authored editable fibers and removable violet cowl silhouette fitting. Their geometry and materials are also embedded in the native scene. |

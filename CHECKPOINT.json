@@ -4,29 +4,26 @@
   "phase": 1,
   "milestone": "Facial and anatomical reconstruction",
   "active_branch": "rebirth/m2-the-explorer",
-  "latest_synchronized_commit": "e008056bf6d22c2c2719d12c3fd3ff15cba00689",
+  "latest_synchronized_commit": "e1b00747c6faa93289498c7209e65474486a7aee",
   "verification_scope": "Last verified remote commit before writing this record. Resolve current remote branch head with git ls-remote.",
-  "last_completed_task": "Saved oblique orbital assemblies, removable hood fitting, four neutral renders and registered hero comparison",
-  "current_unfinished_task": "Correct cowl clearance, lower lid contour, cheek volume and eye reflections",
-  "canonical_source_asset_version": "005",
+  "last_completed_task": "Saved cheek sculpt, clear cowl fit, native velvet groom and registered hero evidence",
+  "current_unfinished_task": "Fit both eye openings against the hero and front contours and establish a common gaze target",
+  "canonical_source_asset_version": "006",
   "required_asset_locations": [
     "references/original/M2-Rebirth.jpg",
-    "assets/mote/source/M2-anatomy-005.blend"
+    "assets/mote/source/M2-anatomy-006.blend"
   ],
   "latest_render_locations": [
-    "assets/mote/renders/005-body.png",
-    "assets/mote/renders/005-front.png",
-    "assets/mote/renders/005-hero.png",
-    "assets/mote/renders/005-side.png"
+    "assets/mote/renders/006-front.png",
+    "assets/mote/renders/006-hero.png"
   ],
   "comparison_locations": [
-    "assets/mote/comparisons/005-body.png",
-    "assets/mote/comparisons/005-hero-overlay.png",
-    "assets/mote/comparisons/005-hero.png"
+    "assets/mote/comparisons/006-hero-overlay.png",
+    "assets/mote/comparisons/006-hero.png"
   ],
   "known_blockers": [
     "Static likeness requires further sculpting and reference-matched review"
   ],
   "astra_exit_checkpoint": false,
-  "recommended_next_action": "Correct cowl clearance, lower lid contour, cheek volume and eye reflections"
+  "recommended_next_action": "Fit both eye openings against the hero and front contours and establish a common gaze target"
 }
