@@ -1,5 +1,5 @@
-# Phase 1, revision 002
+# Phase 1, revision 003
 
-Saved revised optics, cheek integration, four neutral views and three reference comparisons.
+Saved the open-smile facial sculpt, freckle pigment, four neutral renders and a front comparison.
 
-Open task: Rebuild the mouth surround and nose bridge, then test the hero smile and body proportions. Signature clothing, finished body, full material development and the static gate remain outstanding.
+Open task: Register a hero camera using the eye and mouth landmarks, seat the tongue and shape the palmar anatomy. Signature clothing, finished body, full material development and the static gate remain outstanding.

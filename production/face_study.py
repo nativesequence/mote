@@ -11,11 +11,11 @@ scene = bpy.context.scene
 bpy.context.preferences.filepaths.save_version = 0
 scene.render.engine = "CYCLES"
 scene.cycles.device = "CPU"
-scene.cycles.samples = 64
+scene.cycles.samples = 80
 scene.cycles.use_denoising = False
 scene.world = bpy.data.worlds.new("Neutral photographic studio")
 scene.world.use_nodes = True
-scene.world.node_tree.nodes["Background"].inputs[0].default_value = (.4,.43,.5,1)
+scene.world.node_tree.nodes["Background"].inputs[0].default_value = (.36,.35,.4,1)
 scene.world.node_tree.nodes["Background"].inputs[1].default_value = .28
 
 def material(name, color, roughness=.45, metallic=0):
@@ -97,6 +97,7 @@ pupil = material("Pupil depth",(.007,.0025,.004),.17)
 iris = material("Iris | radial violet and amber stroma",(.13,.035,.07),.27)
 color = iris.node_tree.nodes.new("ShaderNodeVertexColor")
 color.layer_name = "Stroma"
+iris.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = .09
 iris.node_tree.links.new(color.outputs[0],iris.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 cornea = material("Clear cornea | air interface",(.998,.995,.99),.035)
 bs = cornea.node_tree.nodes["Principled BSDF"]
@@ -116,12 +117,20 @@ def cranium(u,v):
     def relief(cx,cz,sx,sz):
         return exp(-((abs(x)-cx)/sx)**2-((z-cz)/sz)**2)
     y -= front*(.075*relief(.40,-.14,.27,.20)+.077*relief(0,-.23,.31,.14)
-                +.050*relief(0,.038,.104,.20)+.082*relief(0,-.040,.103,.077)
-                +.035*relief(.074,-.063,.043,.035)+.037*relief(.28,.26,.20,.072))
+                +.021*relief(0,.012,.11,.105)+.069*relief(0,-.027,.105,.058)
+                +.015*relief(.068,-.053,.045,.035)+.037*relief(.28,.26,.20,.10))
     return Vector((x,y,z))
 
+def at_surface(x,z):
+    # Invert the sculpt profile so the entire lip and eyelid surround follows
+    # the original cheek curvature, even where loops travel a long distance.
+    h = z/.62 if z>=0 else (-.62+sqrt(.62**2+4*.112*z))/(2*.112)
+    v = math.asin(max(-1,min(1,h)))
+    u = math.asin(max(-1,min(1,x/(.72*cos(v)**.81*(1-.045*h)))))
+    return cranium(u,v)
+
 U,V = 96,64
-patches = [(34,47,28,44,-1),(49,62,28,44,1),(42,54,19,27,0)]
+patches = [(34,47,28,44,-1),(49,62,28,44,1),(42,54,18,29,0)]
 pts,faces,indices = [],[],{}
 def put(p):
     pts.append(Vector(p))
@@ -162,22 +171,22 @@ for a,b,c,d,side in patches:
             depth = ey-ry*sqrt(max(.001,1-(dx/rx)**2-(dz/rz)**2))
             target.append(Vector((side*ex+dx,depth-.002,ez+dz)))
         else:
-            x = .154*C
-            z = -.162+.028*C*C+(.002 if S>0 else .008)*S
-            v = math.asin(z/.62)
-            u = math.asin(x/(.72*cos(v)**.81*(1-.045*sin(v))))
-            target.append(cranium(u,v))
+            x = .158*C*(1+.105*S)
+            z = -.161+.032*C*C+(.012 if S>0 else .106)*S
+            target.append(at_surface(x,z))
     prev = outside
     for t in (.28,.56,.78,.92,1):
         row = []
         for p,q,ang in zip(boundary,target,angles):
             loc = p.lerp(q,t)
+            loc.y = at_surface(loc.x,loc.z).y
             if side:
+                loc.y += (q.y-at_surface(q.x,q.z).y)*t**2
                 dx,dz = (loc.x-side*ex)/rx,(loc.z-ez)/rz
                 depth = 1-dx*dx-dz*dz
                 if depth>0:
                     loc.y = min(loc.y,ey-ry*sqrt(depth)-.002)
-            loc.y -= (.011 if side else .006)*sin(t*pi)
+            loc.y -= (.010 if side else .007)*sin(t*pi)
             row.append(put(loc))
         strip(prev,row)
         prev = row
@@ -186,9 +195,15 @@ for a,b,c,d,side in patches:
         stroke("Upper eyelid margin "+str(side),sorted(lid,key=lambda p:p.x),lash,.010,
                [sin(pi*(i+.35)/(len(lid)-.3))**.6 for i in range(len(lid))])
     else:
-        rear = [put(q+Vector((0,.032,0))) for q in target]
-        strip(prev,rear)
-        cavity = mesh("Smile | oral cavity",[pts[i] for i in rear],[tuple(range(len(rear)))],mouth)
+        inner = [put(q+Vector((-.035*q.x,.013,-.001))) for q in target]
+        strip(prev,inner)
+        back = [tuple((q.x*.91,q.y+.075,q.z)) for q in target]
+        # A sculpted oral bowl sits behind pink inner lips and the tongue.
+        border = [pts[i] for i in inner]
+        layers = [border,[Vector(v) for v in back]]
+        layers.append([Vector((q.x*.53,q.y+.095,-.196+(q.z+.196)*.55)) for q in target])
+        layers.append([Vector((q.x*.01,q.y+.097,-.195)) for q in target])
+        loft("Smile | inner oral bowl",layers,mouth,1)
 
 head = mesh("M2 | continuous facial sculpt",pts,faces,skin,2)
 complexion = head.data.color_attributes.new(name="Complexion",type="FLOAT_COLOR",domain="POINT")
@@ -207,9 +222,16 @@ def globe(name, center, scale, mat):
         f.use_smooth=True
     return ob
 
+tongue_mat = material("Rose tongue",(.57,.15,.135),.41)
+teeth_mat = material("Soft ivory tooth band",(.96,.81,.62),.32)
+base_y = at_surface(0,-.229).y
+globe("Rounded tongue visible behind lip",(0,base_y+.047,-.251),(.105,.045,.036),tongue_mat)
+base_y = at_surface(0,-.155).y
+globe("Upper incisor arc",(0,base_y+.041,-.135),(.132,.038,.031),teeth_mat)
+
 for side in (-1,1):
     center = Vector((side*ex,ey,ez))
-    direction = Vector((.29-side*.07,-1,.245)).normalized()
+    direction = Vector((.275-side*.08,-1,.36)).normalized()
     east = Vector((1,0,0))
     east = (east-direction*east.dot(direction)).normalized()
     north = direction.cross(east)
@@ -239,7 +261,7 @@ for side in (-1,1):
             fiber=.71+.14*sin(39*angle+3*r)+.09*cos(26*angle-3*r)
             glow=exp(-((r-.55)/.115)**2)*fiber
             amber=(1-sin(angle))/2
-            paint.data[j*n+i].color=(.005+glow*(.14+.31*amber),.0015+glow*(.011+.075*amber),.006+glow*(.26-.19*amber),1)
+            paint.data[j*n+i].color=(.003+glow*(.11+.45*amber),.0008+glow*(.011+.11*amber),.004+glow*(.195-.15*amber),1)
     # Optical cap uses a transmitted straight ray plus dielectric reflection.
     # This thin-interface model avoids intersecting a flat back cap with the iris.
     cn = cornea.node_tree.nodes
@@ -261,6 +283,24 @@ for side in (-1,1):
     nostril_points=[cranium(side*u,-.105)+Vector((0,-.0025,0)) for u in (.073,.095,.12)]
     stroke("Nostril fold "+str(side),nostril_points,brow,.005,[.16,.80,.1])
 
+import random
+rng = random.Random(27)
+freckle_mat = material("Sun freckles | peach sepia",(.51,.244,.16),.63)
+fp,ff = [],[]
+for side in (-1,1):
+    for index in range(31):
+        x=side*(.26+.29*rng.random())
+        z=-.090+.029*rng.gauss(0,1)+.05*(abs(x)-.32)
+        r=rng.uniform(.0017,.005)
+        ring=[]
+        for i in range(10):
+            angle=2*pi*i/10
+            q=at_surface(x+r*cos(angle),z+.73*r*sin(angle))
+            q.y-=.002
+            ring.append(len(fp))
+            fp.append(q)
+        ff.append(ring)
+mesh("Malar freckles",fp,ff,freckle_mat)
 # Anatomical envelope is derived independently from the sole-to-chin interval.
 form("M2 | torso envelope",[(-1.57,0,.05,.19,.17),(-1.53,0,.052,.33,.25),(-1.31,0,.028,.42,.31),(-1.13,0,.015,.424,.332),(-.91,0,.03,.357,.272),(-.72,0,.036,.319,.238),(-.605,0,.03,.28,.21),(-.53,0,.03,.18,.17),(-.44,0,.03,.16,.15)],limb)
 for sign in (-1,1):
@@ -279,10 +319,13 @@ def area(name,location,size,power,color):
     ob=bpy.data.objects.new(name,data)
     scene.collection.objects.link(ob)
     ob.location=location
+    if name.startswith("Fill") or name.startswith("Bounce"):
+        ob.visible_glossy=False
     aim(ob,(0,0,-.28))
 
-area("Key | large softbox",(-2.8,-3.8,4),2.1,360,(1,.91,.82))
-area("Fill | broad silk",(3,-2,1.4),2.8,185,(.80,.86,1))
+area("Key | large softbox",(-2.8,-3.8,4),1.25,365,(1,.91,.82))
+area("Fill | broad silk",(3,-3,1.4),3.5,190,(.88,.90,1))
+area("Bounce | reflector",(0,-3,-.95),2,45,(1,.85,.74))
 area("Edge | bounce",(1,2.1,2.7),2,295,(1,.82,.67))
 ground = material("Studio sweep | muted slate",(.128,.147,.173),.83)
 bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-1.991))
@@ -305,7 +348,7 @@ def camera(name,location,target,scale):
 camera("Front anatomy",(0,-6,-.54),(0,0,-.66),2.95)
 camera("Side anatomy",(6,-.008,-.54),(0,0,-.66),2.95)
 camera("Face front",(-.47,-5,.10),(0,0,-.005),1.85)
-camera("Face three-quarter",(-2.05,-4.6,.30),(0,0,-.005),1.85)
+camera("Face three-quarter",(-2.05,-4.6,-.65),(0,0,-.005),1.85)
 scene.camera=bpy.data.objects["Face three-quarter"]
 scene.render.resolution_percentage=100
 scene.render.resolution_x=scene.render.resolution_y=512
@@ -318,4 +361,4 @@ bpy.context.view_layer.objects.active = head
 for area_ui in bpy.context.screen.areas:
     if area_ui.type=="VIEW_3D":
         area_ui.spaces.active.region_3d.view_perspective="CAMERA"
-bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"assets/mote/source/M2-anatomy-002.blend"),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"assets/mote/source/M2-anatomy-003.blend"),compress=True)
