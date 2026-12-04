@@ -15,8 +15,8 @@ scene.cycles.samples = 80
 scene.cycles.use_denoising = False
 scene.world = bpy.data.worlds.new("Neutral photographic studio")
 scene.world.use_nodes = True
-scene.world.node_tree.nodes["Background"].inputs[0].default_value = (.36,.35,.4,1)
-scene.world.node_tree.nodes["Background"].inputs[1].default_value = .28
+scene.world.node_tree.nodes["Background"].inputs[0].default_value = (.45,.405,.40,1)
+scene.world.node_tree.nodes["Background"].inputs[1].default_value = .34
 
 def material(name, color, roughness=.45, metallic=0):
     mat = bpy.data.materials.new(name)
@@ -154,7 +154,7 @@ def strip(outer,inner):
         m = (n+1)%len(outer)
         faces.append((outer[n],outer[m],inner[m],inner[n]))
 
-ex,ey,ez = .285,-.405,.096
+ex,ey,ez = .292,-.405,.091
 rx,ry,rz = .210,.151,.179
 for a,b,c,d,side in patches:
     bounds = ([(i,c) for i in range(a,b)] + [(b,j) for j in range(c,d)]
@@ -167,7 +167,7 @@ for a,b,c,d,side in patches:
         C,S = cos(ang),sin(ang)
         if side:
             dx = .188*C
-            dz = (.147 if S>0 else .089)*S - .021*C*side
+            dz = (.157 if S>0 else .103)*S + .008*C*side
             depth = ey-ry*sqrt(max(.001,1-(dx/rx)**2-(dz/rz)**2))
             target.append(Vector((side*ex+dx,depth-.002,ez+dz)))
         else:
@@ -225,13 +225,13 @@ def globe(name, center, scale, mat):
 tongue_mat = material("Rose tongue",(.57,.15,.135),.41)
 teeth_mat = material("Soft ivory tooth band",(.96,.81,.62),.32)
 base_y = at_surface(0,-.229).y
-globe("Rounded tongue visible behind lip",(0,base_y+.047,-.251),(.105,.045,.036),tongue_mat)
+globe("Rounded tongue visible behind lip",(0,base_y+.067,-.240),(.090,.028,.037),tongue_mat)
 base_y = at_surface(0,-.155).y
-globe("Upper incisor arc",(0,base_y+.041,-.135),(.132,.038,.031),teeth_mat)
+globe("Upper incisor arc",(0,base_y+.055,-.136),(.132,.038,.031),teeth_mat)
 
 for side in (-1,1):
     center = Vector((side*ex,ey,ez))
-    direction = Vector((.275-side*.08,-1,.36)).normalized()
+    direction = Vector((.24-side*.07,-1,.36)).normalized()
     east = Vector((1,0,0))
     east = (east-direction*east.dot(direction)).normalized()
     north = direction.cross(east)
@@ -245,6 +245,7 @@ for side in (-1,1):
     meridians = [.0005,.14,.29,.385,.408,.45,.51,.56,.61,.65,.681,.70]
     meridians += [.73+i*(pi-.731)/38 for i in range(39)]
     ip = []
+    meridians = [a*.91 if a<.74 else a for a in meridians]
     for angle in meridians:
         recess = -.004*(1-min(1,angle/.70))**2
         ip.extend(optical_point(angle,2*pi*i/n,recess) for i in range(n))
@@ -252,14 +253,14 @@ for side in (-1,1):
     globe_mesh = mesh("Ocular globe | pigment and sclera "+str(side),ip,quads,iris)
     globe_mesh.data.materials.append(sclera)
     for face in globe_mesh.data.polygons:
-        if meridians[face.index//n]>=.70:
+        if meridians[face.index//n]>=.637:
             face.material_index=1
     paint = globe_mesh.data.color_attributes.new(name="Stroma",type="FLOAT_COLOR",domain="POINT")
     for j,r in enumerate(meridians):
         for i in range(n):
             angle=2*pi*i/n
             fiber=.71+.14*sin(39*angle+3*r)+.09*cos(26*angle-3*r)
-            glow=exp(-((r-.55)/.115)**2)*fiber
+            glow=exp(-((r-.50)/.105)**2)*fiber
             amber=(1-sin(angle))/2
             paint.data[j*n+i].color=(.003+glow*(.11+.45*amber),.0008+glow*(.011+.11*amber),.004+glow*(.195-.15*amber),1)
     # Optical cap uses a transmitted straight ray plus dielectric reflection.
@@ -307,6 +308,31 @@ for sign in (-1,1):
     form("Leg and foot envelope "+str(sign),[(-1.99,.25*sign,-.096,.175,.21),(-1.947,.25*sign,-.09,.175,.224),(-1.89,.252*sign,-.07,.153,.198),(-1.82,.25*sign,.04,.128,.145),(-1.69,.232*sign,.06,.15,.158),(-1.51,.218*sign,.056,.173,.187),(-1.38,.208*sign,.054,.148,.16)],limb)
     form("Arm and palm envelope "+str(sign),[(-1.40,.50*sign,-.092,.062,.069),(-1.37,.508*sign,-.095,.096,.077),(-1.27,.51*sign,-.08,.107,.088),(-1.20,.50*sign,-.043,.079,.08),(-1.11,.484*sign,-.02,.086,.095),(-.99,.445*sign,.005,.094,.102),(-.84,.38*sign,.025,.113,.107),(-.74,.32*sign,.03,.105,.105)],limb)
 
+for side in (-1,1):
+    for i in range(3):
+        cx=side*(.503+(i-1)*.063)
+        z=-1.47+.022*abs(i-1)+.010*i
+        form("Finger envelope",[(z,cx,-.122,.011,.013),(z+.017,cx,-.119,.031,.033),
+             (z+.055,cx,-.102,.039,.042),(-1.363,cx,-.089,.039,.045),(-1.29,cx,-.079,.036,.043)],limb)
+    form("Thumb envelope",[(-1.345,.407*side,-.165,.017,.02),(-1.334,.402*side,-.16,.037,.036),
+         (-1.297,.407*side,-.152,.042,.044),(-1.237,.445*side,-.096,.05,.047),(-1.216,.47*side,-.083,.054,.041)],limb)
+body_parts=[ob for ob in scene.objects if "envelope" in ob.name.lower()]
+bpy.ops.object.select_all(action="DESELECT")
+for ob in body_parts:
+    ob.select_set(True)
+bpy.context.view_layer.objects.active=body_parts[0]
+bpy.ops.object.convert(target="MESH")
+bpy.ops.object.join()
+body=bpy.context.object
+body.name="M2 | continuous body and digits - sculpt base"
+body.data.remesh_voxel_size=.011
+bpy.ops.object.voxel_remesh()
+smooth=body.modifiers.new("Relax fused tissue","SMOOTH")
+smooth.factor=.56
+smooth.iterations=3
+for poly in body.data.polygons:
+    poly.use_smooth=True
+
 def aim(ob, target):
     ob.rotation_euler=(Vector(target)-ob.location).to_track_quat("-Z","Y").to_euler()
 
@@ -327,6 +353,8 @@ area("Key | large softbox",(-2.8,-3.8,4),1.25,365,(1,.91,.82))
 area("Fill | broad silk",(3,-3,1.4),3.5,190,(.88,.90,1))
 area("Bounce | reflector",(0,-3,-.95),2,45,(1,.85,.74))
 area("Edge | bounce",(1,2.1,2.7),2,295,(1,.82,.67))
+catch_location=(-.65,-2.65,1.75)
+area("Eye light | upper window",catch_location,.55,46,(1,.96,.92))
 ground = material("Studio sweep | muted slate",(.128,.147,.173),.83)
 bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-1.991))
 bpy.context.object.name="Studio sweep"
@@ -349,6 +377,29 @@ camera("Front anatomy",(0,-6,-.54),(0,0,-.66),2.95)
 camera("Side anatomy",(6,-.008,-.54),(0,0,-.66),2.95)
 camera("Face front",(-.47,-5,.10),(0,0,-.005),1.85)
 camera("Face three-quarter",(-2.05,-4.6,-.65),(0,0,-.005),1.85)
+# Export actual anatomical correspondences used for repeatable camera registration.
+import json
+from mathutils import Matrix
+observations=[]
+def landmark(name,p,ref):
+    observations.append({"name":name,"surface":list(p),"reference":ref})
+for side,label,reference in [
+    (-1,"near",[(266,263),(335,244),(297,207),(296,265)]),
+    (1,"far",[(408,224),(371,211),(379,185),(394,228)])]:
+    for (dx,dz),name,ref in zip([(side*.188,.008),(-side*.188,-.008),(0,.157),(0,-.103)],
+                               ["outer","inner","upper","lower"],reference):
+        y=ey-ry*sqrt(max(.001,1-(dx/rx)**2-(dz/rz)**2))
+        landmark(label+" "+name,(side*ex+dx,y,ez+dz),ref)
+landmark("nose tip",at_surface(0,-.030),[372,228])
+landmark("smile near",at_surface(-.158,-.129),[357,253])
+landmark("smile far",at_surface(.158,-.129),[396,242])
+landmark("lower lip",at_surface(0,-.267),[380,278])
+if "--landmarks" in __import__("sys").argv:
+    (ROOT/"production/hero-landmarks.json").write_text(json.dumps(observations,indent=2)+"\n")
+    raise SystemExit(0)
+config=json.loads((ROOT/"production/hero-camera.json").read_text())
+hc=camera("Hero registered",config["camera_location"],(0,0,0),config["ortho_scale"])
+hc.rotation_euler=Matrix([config["right"],config["up"],config["out"]]).transposed().to_euler()
 scene.camera=bpy.data.objects["Face three-quarter"]
 scene.render.resolution_percentage=100
 scene.render.resolution_x=scene.render.resolution_y=512
@@ -361,4 +412,4 @@ bpy.context.view_layer.objects.active = head
 for area_ui in bpy.context.screen.areas:
     if area_ui.type=="VIEW_3D":
         area_ui.spaces.active.region_3d.view_perspective="CAMERA"
-bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"assets/mote/source/M2-anatomy-003.blend"),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"assets/mote/source/M2-anatomy-004.blend"),compress=True)

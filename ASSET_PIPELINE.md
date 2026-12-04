@@ -19,3 +19,15 @@ sha256sum -c production/assets.sha256
 ```
 
 Other stored cameras include Face three-quarter, Front anatomy and Side anatomy. CPU Cycles denoising must be disabled on the Debian build used here, which lacks OpenImageDenoise. No secrets needed.
+
+## External-tool assessment, December 2026
+
+Meshy documents paid-only multiview inputs. Free outputs carry CC BY 4.0. Its help center describes private ownership on qualifying paid plans when the model remains unpublished in its community and input rights are clear. The planned contribution would be a rough whole-costume volume, followed by Blender retopology and separate eyes. A generated GLB can move between agents but cannot establish sculpt layers or a deformation-ready face. No subscription, checkout price or API access was verified here. [Multiview](https://help.meshy.ai/en/articles/12634481-how-to-use-multi-view) · [Ownership](https://help.meshy.ai/en/articles/10137554-what-is-the-ownership-of-the-generated-models)
+
+Tripo lists multiview, segmentation, integrations with Blender and paid commercial rights. Its pricing guide lists the Pro monthly price as about USD 20; actual account price and terms would need verification. Source ownership for this project remains unresolved until the applicable contract is reviewed. Its documented GLB/OBJ exports could serve as editable garment or pack studies. The fused costume and face would still need inspection before any browser export. [Pricing and credits](https://www.tripo3d.ai/product-doc/getting-started/pricing-credits) · [Export formats](https://developers.tripo3d.ai/showcase)
+
+Rodin accepts optional multiview references and exports GLB, FBX and OBJ. High-poly quad options depend on plan. This may help establish back-of-hood volume and equipment spacing. Source ownership, account-specific pricing and commercial rights require plan verification; no access or budget is established. A Blender-imported mesh and its original export would both have to be preserved with the license. [Capabilities](https://hyper3d.ai/help/articles/what-features-does-hyper3d-have) · [Plans](https://hyper3d.ai/pricing)
+
+Local Blender remains the selected workflow. No proprietary sheet was submitted to any generator. The offline comparison tests actual modeled likeness with recoverable native sources.
+
+For 004 and later the authoring script at each respective revision consumes the checked-in production/hero-camera.json. For camera recalibration after geometry edits, run the builder with an additional `-- --landmarks` argument, run `python3 production/register_hero.py` and rerun the builder. Python dependencies are pinned in production/requirements.txt. Render the stored camera named Hero registered and run `python3 production/hero_comparison.py NNN` to produce a comparison and overlay. The original is never modified.

@@ -1,0 +1,44 @@
+{
+  "model": "orthographic fit; illustrated lens unknown",
+  "source_crop": [
+    185,
+    88,
+    479,
+    382
+  ],
+  "ortho_scale": 1.5992652805567267,
+  "camera_location": [
+    -2.827893780351319,
+    -4.029882039396011,
+    -0.9076025238650491
+  ],
+  "right": [
+    0.7747330340415667,
+    -0.4770120787846589,
+    -0.41502795406850257
+  ],
+  "up": [
+    0.22170392247647697,
+    -0.4097780054122727,
+    0.8848329543133459
+  ],
+  "out": [
+    -0.5921453341227076,
+    -0.7775226446695155,
+    -0.21171310848133443
+  ],
+  "landmark_residual_px": {
+    "near outer": 22.6,
+    "near inner": 13.39,
+    "near upper": 5.53,
+    "near lower": 26.61,
+    "far outer": 20.53,
+    "far inner": 14.53,
+    "far upper": 3.4,
+    "far lower": 7.27,
+    "nose tip": 4.27,
+    "smile near": 8.77,
+    "smile far": 4.23,
+    "lower lip": 2.54
+  }
+}

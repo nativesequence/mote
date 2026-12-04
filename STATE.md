@@ -1,5 +1,5 @@
-# Phase 1, revision 003
+# Phase 1, revision 004
 
-Saved the open-smile facial sculpt, freckle pigment, four neutral renders and a front comparison.
+Saved registered hero and anatomy cameras, fused body with fingers and thumbs, neutral views and aligned overlay.
 
-Open task: Register a hero camera using the eye and mouth landmarks, seat the tongue and shape the palmar anatomy. Signature clothing, finished body, full material development and the static gate remain outstanding.
+Open task: Reorient the orbital planes to the skull and fit a removable hood-opening silhouette guide for judging the face. Signature clothing, finished body, full material development and the static gate remain outstanding.
