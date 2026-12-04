@@ -31,3 +31,19 @@ Rodin accepts optional multiview references and exports GLB, FBX and OBJ. High-p
 Local Blender remains the selected workflow. No proprietary sheet was submitted to any generator. The offline comparison tests actual modeled likeness with recoverable native sources.
 
 For 004 and later the authoring script at each respective revision consumes the checked-in production/hero-camera.json. For camera recalibration after geometry edits, run the builder with an additional `-- --landmarks` argument, run `python3 production/register_hero.py` and rerun the builder. Python dependencies are pinned in production/requirements.txt. Render the stored camera named Hero registered and run `python3 production/hero_comparison.py NNN` to produce a comparison and overlay. The original is never modified.
+
+## Clean-machine recovery
+
+```sh
+git clone --branch rebirth/m2-the-explorer https://github.com/nativesequence/mote.git
+cd mote
+git lfs install --local
+git lfs pull
+git lfs checkout
+git lfs fsck
+sha256sum -c production/assets.sha256
+```
+
+On an unconfigured machine the first checkout can contain short text pointers with a .blend extension. Install the local LFS filters before pulling and checking out. The checksum test checks actual payload bytes. A fresh clone at e008056 retrieved every listed asset and opened the 004 native scene in Blender.
+
+The diagnostic export command is `blender -b assets/mote/source/M2-anatomy-004.blend -t 2 --python-exit-code 1 -P production/export_mesh.py -- /tmp/m2-diagnostic.glb`. This includes editable-derived geometry with modifiers evaluated, omits the studio, and requires a new destination. A clean-scene glTF reimport reported 16 mesh datablocks and 11 materials for revision 004. The diagnostic is a topology interchange test. Blender's tear shader, tissue shading and eye pigment require runtime material translation; no visual parity test has passed.

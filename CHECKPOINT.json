@@ -4,29 +4,29 @@
   "phase": 1,
   "milestone": "Facial and anatomical reconstruction",
   "active_branch": "rebirth/m2-the-explorer",
-  "latest_synchronized_commit": "c0b1913495b51013826a89224ec561c1ffa7d526",
+  "latest_synchronized_commit": "e008056bf6d22c2c2719d12c3fd3ff15cba00689",
   "verification_scope": "Last verified remote commit before writing this record. Resolve current remote branch head with git ls-remote.",
-  "last_completed_task": "Saved registered hero and anatomy cameras, fused body with fingers and thumbs, neutral views and aligned overlay",
-  "current_unfinished_task": "Reorient the orbital planes to the skull and fit a removable hood-opening silhouette guide for judging the face",
-  "canonical_source_asset_version": "004",
+  "last_completed_task": "Saved oblique orbital assemblies, removable hood fitting, four neutral renders and registered hero comparison",
+  "current_unfinished_task": "Correct cowl clearance, lower lid contour, cheek volume and eye reflections",
+  "canonical_source_asset_version": "005",
   "required_asset_locations": [
     "references/original/M2-Rebirth.jpg",
-    "assets/mote/source/M2-anatomy-004.blend"
+    "assets/mote/source/M2-anatomy-005.blend"
   ],
   "latest_render_locations": [
-    "assets/mote/renders/004-body.png",
-    "assets/mote/renders/004-front.png",
-    "assets/mote/renders/004-hero.png",
-    "assets/mote/renders/004-side.png"
+    "assets/mote/renders/005-body.png",
+    "assets/mote/renders/005-front.png",
+    "assets/mote/renders/005-hero.png",
+    "assets/mote/renders/005-side.png"
   ],
   "comparison_locations": [
-    "assets/mote/comparisons/004-body.png",
-    "assets/mote/comparisons/004-hero-overlay.png",
-    "assets/mote/comparisons/004-hero.png"
+    "assets/mote/comparisons/005-body.png",
+    "assets/mote/comparisons/005-hero-overlay.png",
+    "assets/mote/comparisons/005-hero.png"
   ],
   "known_blockers": [
     "Static likeness requires further sculpting and reference-matched review"
   ],
   "astra_exit_checkpoint": false,
-  "recommended_next_action": "Reorient the orbital planes to the skull and fit a removable hood-opening silhouette guide for judging the face"
+  "recommended_next_action": "Correct cowl clearance, lower lid contour, cheek volume and eye reflections"
 }

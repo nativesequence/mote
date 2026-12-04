@@ -36,7 +36,7 @@ Things Unimagined's M2 has a gold-edged violet hood and split embroidered cloak 
 
 Phase 1, anatomical study {rev}. {args.completed}. Current authored file is `{scene}`. {args.next_action}. See VALIDATION.md for visible defects. The source and camera lights are packed inside the scene. There is no approved master, runtime export or deployed rebirth viewer. The Astra exit checkpoint remains open.
 
-Use git clone --branch {branch} https://github.com/nativesequence/mote.git and git lfs pull. Verify the files with sha256sum -c production/assets.sha256. The archival branch is archive/pre-rebirth-d62af84. The verified remote commit before this record was {previous}. Resolve the branch tip with git ls-remote origin refs/heads/{branch} and compare with git rev-parse HEAD. The record cannot embed its own commit hash.
+Use git clone --branch {branch} https://github.com/nativesequence/mote.git then run git lfs install --local, git lfs pull and git lfs checkout. Verify the files with sha256sum -c production/assets.sha256. The archival branch is archive/pre-rebirth-d62af84. The verified remote commit before this record was {previous}. Resolve the branch tip with git ls-remote origin refs/heads/{branch} and compare with git rev-parse HEAD. The record cannot embed its own commit hash.
 
 Open with blender {scene}. To render the latest face use the command in ASSET_PIPELINE.md with revision {rev}. Compare the outputs listed in CHECKPOINT.json against the front crop and hero. Offline rendering is the rebirth entry point. For the historical application, run npm ci then npm run dev. Continue this study across model changes.
 """)

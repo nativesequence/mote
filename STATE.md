@@ -1,5 +1,5 @@
-# Phase 1, revision 004
+# Phase 1, revision 005
 
-Saved registered hero and anatomy cameras, fused body with fingers and thumbs, neutral views and aligned overlay.
+Saved oblique orbital assemblies, removable hood fitting, four neutral renders and registered hero comparison.
 
-Open task: Reorient the orbital planes to the skull and fit a removable hood-opening silhouette guide for judging the face. Signature clothing, finished body, full material development and the static gate remain outstanding.
+Open task: Correct cowl clearance, lower lid contour, cheek volume and eye reflections. Signature clothing, finished body, full material development and the static gate remain outstanding.

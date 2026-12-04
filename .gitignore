@@ -3,3 +3,6 @@ dist/
 .DS_Store
 *.log
 .verification/
+
+__pycache__/
+*.blend[0-9]

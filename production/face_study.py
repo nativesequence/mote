@@ -154,8 +154,29 @@ def strip(outer,inner):
         m = (n+1)%len(outer)
         faces.append((outer[n],outer[m],inner[m],inner[n]))
 
-ex,ey,ez = .292,-.405,.091
-rx,ry,rz = .210,.151,.179
+ex,ey,ez = .255,-.408,.093
+rx,ry,rz = .222,.149,.211
+# Orbit frames are oblique to the facial mid-line. This controls the far
+# canthus in profile independently of corneal gaze direction.
+orbital_angle = math.radians(23)
+def orbit_vector(side,p):
+    c,s=cos(orbital_angle),side*sin(orbital_angle)
+    return Vector((c*p[0]-s*p[1],s*p[0]+c*p[1],p[2]))
+def lid_point(side,ang):
+    C,S=cos(ang),sin(ang)
+    dx=.203*C
+    dz=(.172 if S>0 else .099)*S-.058*C*C-.014*C*side
+    depth=-ry*sqrt(max(.002,1-(dx/rx)**2-(dz/rz)**2))
+    return Vector((side*ex,ey,ez))+orbit_vector(side,(dx,depth-.001,dz))
+def front_of_eye(side,x,z):
+    # Solve the rotated ellipsoid equation at the projected skin location.
+    c,s=cos(orbital_angle),side*sin(orbital_angle)
+    X=x-side*ex
+    a=s*s/rx**2+c*c/ry**2
+    b=2*X*c*s*(1/rx**2-1/ry**2)
+    v=X*X*(c*c/rx**2+s*s/ry**2)+((z-ez)/rz)**2-1
+    disc=b*b-4*a*v
+    return ey+(-b-sqrt(disc))/(2*a) if disc>0 else None
 for a,b,c,d,side in patches:
     bounds = ([(i,c) for i in range(a,b)] + [(b,j) for j in range(c,d)]
               + [(i,d) for i in range(b,a,-1)] + [(a,j) for j in range(d,c,-1)])
@@ -166,10 +187,7 @@ for a,b,c,d,side in patches:
     for ang in angles:
         C,S = cos(ang),sin(ang)
         if side:
-            dx = .188*C
-            dz = (.157 if S>0 else .103)*S + .008*C*side
-            depth = ey-ry*sqrt(max(.001,1-(dx/rx)**2-(dz/rz)**2))
-            target.append(Vector((side*ex+dx,depth-.002,ez+dz)))
+            target.append(lid_point(side,ang))
         else:
             x = .158*C*(1+.105*S)
             z = -.161+.032*C*C+(.012 if S>0 else .106)*S
@@ -182,17 +200,16 @@ for a,b,c,d,side in patches:
             loc.y = at_surface(loc.x,loc.z).y
             if side:
                 loc.y += (q.y-at_surface(q.x,q.z).y)*t**2
-                dx,dz = (loc.x-side*ex)/rx,(loc.z-ez)/rz
-                depth = 1-dx*dx-dz*dz
-                if depth>0:
-                    loc.y = min(loc.y,ey-ry*sqrt(depth)-.002)
+                ocular_y=front_of_eye(side,loc.x,loc.z)
+                if ocular_y is not None:
+                    loc.y=min(loc.y,ocular_y-.002)
             loc.y -= (.010 if side else .007)*sin(t*pi)
             row.append(put(loc))
         strip(prev,row)
         prev = row
     if side:
         lid = [q+Vector((0,-.003,-.001)) for q,ang in zip(target,angles) if sin(ang)>-.001]
-        stroke("Upper eyelid margin "+str(side),sorted(lid,key=lambda p:p.x),lash,.010,
+        stroke("Upper eyelid margin "+str(side),sorted(lid,key=lambda p:p.x),lash,.014,
                [sin(pi*(i+.35)/(len(lid)-.3))**.6 for i in range(len(lid))])
     else:
         inner = [put(q+Vector((-.035*q.x,.013,-.001))) for q in target]
@@ -231,13 +248,13 @@ globe("Upper incisor arc",(0,base_y+.055,-.136),(.132,.038,.031),teeth_mat)
 
 for side in (-1,1):
     center = Vector((side*ex,ey,ez))
-    direction = Vector((.24-side*.07,-1,.36)).normalized()
+    direction = Vector((.30-side*.28,-1,.29)).normalized()
     east = Vector((1,0,0))
     east = (east-direction*east.dot(direction)).normalized()
     north = direction.cross(east)
     def optical_point(angle,theta,offset=0):
         normal = direction*cos(angle)+(east*cos(theta)+north*sin(theta))*sin(angle)
-        return center + Vector((rx*normal.x,ry*normal.y,rz*normal.z)) + direction*offset
+        return center + orbit_vector(side,Vector((rx*normal.x,ry*normal.y,rz*normal.z)) + direction*offset)
 
     # One pigment surface, with a recessed pupil and radial iris relief.
     # Its polygons never cross the sclera or transparent anterior surface.
@@ -262,7 +279,7 @@ for side in (-1,1):
             fiber=.71+.14*sin(39*angle+3*r)+.09*cos(26*angle-3*r)
             glow=exp(-((r-.50)/.105)**2)*fiber
             amber=(1-sin(angle))/2
-            paint.data[j*n+i].color=(.003+glow*(.11+.45*amber),.0008+glow*(.011+.11*amber),.004+glow*(.195-.15*amber),1)
+            paint.data[j*n+i].color=(.003+glow*.77*(.11+.40*amber),.0008+glow*(.010+.076*amber),.004+glow*(.19-.14*amber),1)
     # Optical cap uses a transmitted straight ray plus dielectric reflection.
     # This thin-interface model avoids intersecting a flat back cap with the iris.
     cn = cornea.node_tree.nodes
@@ -353,8 +370,8 @@ area("Key | large softbox",(-2.8,-3.8,4),1.25,365,(1,.91,.82))
 area("Fill | broad silk",(3,-3,1.4),3.5,190,(.88,.90,1))
 area("Bounce | reflector",(0,-3,-.95),2,45,(1,.85,.74))
 area("Edge | bounce",(1,2.1,2.7),2,295,(1,.82,.67))
-catch_location=(-.65,-2.65,1.75)
-area("Eye light | upper window",catch_location,.55,46,(1,.96,.92))
+catch_location=(1.64,-2.65,1.85)
+area("Eye light | upper window",catch_location,.68,130,(1,.96,.92))
 ground = material("Studio sweep | muted slate",(.128,.147,.173),.83)
 bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-1.991))
 bpy.context.object.name="Studio sweep"
@@ -386,10 +403,9 @@ def landmark(name,p,ref):
 for side,label,reference in [
     (-1,"near",[(266,263),(335,244),(297,207),(296,265)]),
     (1,"far",[(408,224),(371,211),(379,185),(394,228)])]:
-    for (dx,dz),name,ref in zip([(side*.188,.008),(-side*.188,-.008),(0,.157),(0,-.103)],
+    for angle,name,ref in zip(([pi,0,pi/2,-pi/2] if side<0 else [0,pi,pi/2,-pi/2]),
                                ["outer","inner","upper","lower"],reference):
-        y=ey-ry*sqrt(max(.001,1-(dx/rx)**2-(dz/rz)**2))
-        landmark(label+" "+name,(side*ex+dx,y,ez+dz),ref)
+        landmark(label+" "+name,lid_point(side,angle),ref)
 landmark("nose tip",at_surface(0,-.030),[372,228])
 landmark("smile near",at_surface(-.158,-.129),[357,253])
 landmark("smile far",at_surface(.158,-.129),[396,242])
@@ -400,7 +416,11 @@ if "--landmarks" in __import__("sys").argv:
 config=json.loads((ROOT/"production/hero-camera.json").read_text())
 hc=camera("Hero registered",config["camera_location"],(0,0,0),config["ortho_scale"])
 hc.rotation_euler=Matrix([config["right"],config["up"],config["out"]]).transposed().to_euler()
-scene.camera=bpy.data.objects["Face three-quarter"]
+import sys
+sys.path.insert(0,str(ROOT/"production"))
+from hood_fit import make_hood
+make_hood(mesh,stroke,material)
+scene.camera=hc
 scene.render.resolution_percentage=100
 scene.render.resolution_x=scene.render.resolution_y=512
 scene.render.image_settings.file_format="PNG"
@@ -412,4 +432,4 @@ bpy.context.view_layer.objects.active = head
 for area_ui in bpy.context.screen.areas:
     if area_ui.type=="VIEW_3D":
         area_ui.spaces.active.region_3d.view_perspective="CAMERA"
-bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"assets/mote/source/M2-anatomy-004.blend"),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"assets/mote/source/M2-anatomy-005.blend"),compress=True)
