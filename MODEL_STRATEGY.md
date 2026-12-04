@@ -1,0 +1,3 @@
+# Model strategy
+
+Codex Cloud, exact serving model and reasoning configuration unverified. Blender CPU is available. Retain current model for reference analysis and first sculpt comparisons. A higher model tier alone cannot substitute for close-up sculpt and paint work. Consider an experienced Blender character sculptor if correction cycles cannot converge on the face. Hosted generators require verified terms, editable export and prior approval for charges. At static review stop for owner likeness approval; recommend Sol High or Extra High in Codex for established downstream work when equivalent. Gate open.

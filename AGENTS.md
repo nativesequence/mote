@@ -1,36 +1,7 @@
-# AGENTS.md — Cross-Agent Operating Contract (Project MOTE)
+# Project MOTE production contract
 
-This repository (`nativesequence/mote`) is shared across **Codex**, **Antigravity**, and **ChatGPT** sessions for **Project MOTE — The Impossible Organism (M2: The Explorer)** under **Things Unimagined**.
+Start with HANDOFF.md, CHECKPOINT.json, PROJECT_MOTE.md, the original docs/reference/MOTE_M2_SHEET.png, CHARACTER_BIBLE.md and MODEL_STRATEGY.md. Inspect Git history and source files, run git lfs pull, verify hashes, open the current Blender asset and reproduce its latest render. Reconcile the checkpoint with the remote ref before making a change.
 
-## Mandatory Session Start Protocol
+Only the base M2 Explorer is in production. Start fresh from the approved sheet. The historical Three.js anatomy, procedural stand-in and MOTE A/B/C are rejected. Preserve historical code as independent engineering evidence. Keep original sheet bytes intact. Track editable native sources separately from exports. Compare actual neutral renders with matching views after every meaningful revision. Record location, cause, proposed correction and observed outcome of each discrepancy.
 
-Before making any code or creative changes, every agent MUST read all eleven continuity documents:
-
-1. `AGENTS.md` (this contract)
-2. `PROJECT_MOTE.md` (identity, vision, creative canon, milestones)
-3. `HANDOFF.md` (latest session state and direct pickup instructions)
-4. `ART_DIRECTION.md` (visual canon anchored to `docs/reference/MOTE_M2_SHEET.png`)
-5. `ARCHITECTURE.md` (hybrid `.glb` + live cosmic shader engine, lighting, audio, UI)
-6. `STATE.md` (reconciled implemented vs. planned state)
-7. `NEXT.md` (ordered highest-priority unfinished milestones)
-8. `DECISIONS.md` (architectural and creative ADRs)
-9. `EXPERIMENTS.md` (logged visual, optical, shader, and rendering trials)
-10. `PREVIEWS.md` (local dev, static build, drag-and-drop `.glb`, and isolated GitHub Pages previews)
-11. `PERFORMANCE.md` (draw-call, triangle, DPR, and frame-time budgets)
-
-Always reconcile documented state against the actual git branches, commits, source code, and rendered visuals before editing.
-
-## Hard Guardrails
-
-- **Visual Canon is Non-Negotiable**: `docs/reference/MOTE_M2_SHEET.png` (**MOTE — M2 The Explorer**) is the sole canonical mascot (MOTE B has been permanently retired per owner direction). Target an **exact Pixar/collectible-sculpt match** via the hybrid `.glb` + live cosmic shader pipeline.
-- **Strict Isolation**: Never modify the Things Unimagined (`nativesequence/things-unimagined`) or Native Sequence (`nativesequence/native-sequence`) production websites or deployment configs from work in this repository. All MOTE previews deploy strictly from `nativesequence/mote`.
-- **Visual Verification Required**: Any geometry, `.glb` asset, shader, lighting, or animation change MUST be visually verified via `npm run build && npm run verify` (headless Chrome captures + 4 consecutive live non-frozen animated frames) before committing.
-- **Zero Console/Shader Errors & Strict GLSL NaN Safety**: Never commit code that emits WebGL shader warnings/errors, runtime console errors, or unsafe GLSL `pow(x, y)` where `x <= 0` (always use `t * t` for squaring or `pow(max(x, 1e-4), y)` and clamp HDR outputs before `gl_FragColor`). Always keep `outputPass.needsSwap = false`, `outputPass.material.depthTest = false`, and `outputPass.material.depthWrite = false` on native `EffectComposer(renderer)` to prevent live frame blinking.
-
-## Mandatory Session End Protocol
-
-Before finishing any session:
-1. Run `npm run build` and `npm run verify`.
-2. Visually inspect `.verification/*.png` (including live frames) against `docs/reference/MOTE_M2_SHEET.png`.
-3. Update `HANDOFF.md`, `STATE.md`, `NEXT.md`, `EXPERIMENTS.md`, and `PERFORMANCE.md` (plus `DECISIONS.md` / `ARCHITECTURE.md` if changed).
-4. Make clean, meaningful git commits and push to `origin` when permitted.
+At every revision or render checkpoint save sources, outputs, manifest, render settings, assessment, state, next action and handoff. Commit, push only the development branch, and verify the remote SHA and retrieval of asset bytes. Before destructive work archive it. Use no secrets in version control. Ask before paid services, destructive changes, production integration, design changes or post-static work. Isolate deployments from every production site. Review the actual image with the user at the static gate. Implementation stops there until approved.

@@ -1,24 +1,11 @@
-# Project MOTE — The Impossible Organism
+# Project MOTE — Rebirth
 
-- **Parent Project**: Things Unimagined (`thingsunimagined.com`)
-- **Dedicated Repository**: `https://github.com/nativesequence/mote`
-- **Sole Canonical Mascot**: **M2 — The Explorer** (*"A living companion for exploring the unimaginable."*)
-- **Canonical Visual Reference**: `docs/reference/MOTE_M2_SHEET.png` + extracted turnaround plates in `docs/reference/turnaround/`
-- **Legacy Note**: Earlier translucent-cloak concept (`MOTE B`) was retired and replaced cleanly with `M2 — The Explorer` per owner decision (`ADR-006`).
+M2 — The Explorer is the definitive living mascot of Things Unimagined. Its reference is the immutable hero, five turnarounds, seven expressions, five actions and five costumes in the original M2 sheet. The aim is animated feature-film protagonist craftsmanship and a living browser companion. Reconstruct this specific face, eyes, proportions, equipment and warmth. The institution uses The Aperture when licensed, ink #11110F, bone #F1EEE7, signal #C7DA58 and stone #96958C. Its tagline is “Beyond the imaginable.”
 
-## Identity & Purpose
+Preserve all work across agents in editable form, checkpoint continuously, synchronize and verify actual assets. Establish the strongest available production workflow. Archive the prior anatomy. Prioritize the original hero when other views disagree. Produce pixel-derived measurements with pose and lens uncertainty. Reconstruct the warm ivory freckled face, structured eyes, soft hands, hood, gold-edged plum cloak, embroidery, rust scarf, clasp, goggles, leather boots, pack, maps, lantern, translucent appendages and deep spiral cosmos. Inspect under neutral lighting before cinematic look development. Capture a face close-up, five angles and direct comparisons. User approval controls the gate.
 
-MOTE (`M2 — The Explorer`) is the flagship living 3D companion of **Things Unimagined**: an adorable, Pixar/collectible-sculpt cosmic explorer combining tactile adventure craft with living celestial wonder:
-- **Tactile Pixar Craft**: Soft velvety cream plush body with rosy freckled cheeks, huge glossy amber-violet starry eyes, knitted orange-ochre neck scarf & rune-inscribed shoulder capelet, stitched leather boots with brass buckles, leather aviator goggles, and a leather explorer backpack packed with rolled star-map scrolls and a dangling brass starlight lantern.
-- **Living Cosmic Anatomy**: Luminous translucent cosmic nebula head tendrils (indigo → electric magenta & cyan → glowing golden tips), a swirling golden-violet spiral galaxy window right on MOTE's belly, and a floating holographic orbital star-sphere hovering above MOTE's raised palm.
-- **Emotional Expressiveness**: All 7 canonical character-sheet expressions (`Joy`, `Wonder`, `Surprise`, `Curiosity`, `Delight`, `Thinking`, `Playful Wink`), autonomous breathing, natural blinking, gaze tracking, hover-petting delight, click hop, and procedural glass-harp chimes.
+Phases 0–3 cover preservation, reconstruction, costume and cinematic static master. Subjective weights for static review: silhouette 20, face 25, costume 15, material 15, eyes 10, cosmic anatomy 5, turnaround 5, cinematic presentation 5. Target 95/100 with no major discrepancy. A numerical score cannot establish likeness. Stop and present evidence with the appropriate exit heading when ready. Model transitions may occur at any intermediate checkpoint. Never claim unverified model identity, expenditure, performance or deployment.
 
-## Master Milestones
+After approval, phases 4–8 cover editable body/facial rig, seven expressions, five action studies, secondary motion, autonomous nonverbal personality, mouse/touch/pen/keyboard interaction, opt-in original acoustic identity, verified modern WebGPU capabilities, isolated character lab, measured mobile/desktop tiers and costume variants. Deliver the cinematic source, detailed sculpt, retopology, UVs, texture sources and bakes, material definitions, rigs, morphs, animation, garments and accessories, render rigs, desktop/mobile GLBs and reusable scripts. Preserve the same recognizable character at every tier. Target measured 60 FPS on capable devices. Final review weights are silhouette 20, likeness 20, costume 15, materials 15, expressions 10, movement 10, presentation 5 and runtime 5.
 
-| Milestone | Scope | Status |
-| --- | --- | --- |
-| **M0 — Isolated Repository & Continuity Suite** | Dedicated `nativesequence/mote` repo, 11 cross-agent docs, zero-dep real-Chrome CDP verifier, isolated GitHub Pages CI | Complete |
-| **M1 — M2 Turnaround Extraction & Hybrid `.glb` Engine** | Clean 5-angle turnaround plates (`docs/reference/turnaround/`), `M2GlbLoader` (auto-normalize, PBR upgrade, live cosmic shader injection via `onBeforeCompile`, drag-and-drop preview), `M2CosmicEffects` (floating orbital star-sphere, flickering lantern light, stardust), 7-expression `BehaviorEngine`, M2 stand-in sculpt | Complete |
-| **M2 — Collectible Pixar `.glb` Sculpt Integration (`public/models/mote-m2.glb`)** | Drop multi-view Rodin/Tripo/Meshy `.glb` into `public/models/mote-m2.glb`, calibrate front-axis orientation, tune live cosmic shader masks & floating orb/lantern anchor coordinates to millimeter accuracy | **Active / Next (Awaiting `.glb`)** |
-| **M3 — Expressive Rigging, Blendshapes & Outfit Variations** | Rig `.glb` in Blender/Mixamo/AccuRIG (or add facial morph targets for all 7 canonical expressions + blink), interactive orbital magic sphere perturbation, optional variation gear toggles (`Field Explorer`, `Star Cartographer`, `Night Surveyor`, `Sky Rover`) | Planned |
-| **M4 — Things Unimagined Exhibition Embed SDK** | Formal `window.__projectMote` postMessage embed bridge, mobile touch polish, optional WebGPU progressive upgrade | Planned |
+Use no production site, DNS, infrastructure or unrelated repository. Never represent a reference, primitive stand-in or prerecorded film as the reconstructed character. Every report must distinguish actual visual results, pending work, validated capabilities, asset versions, deployment status, next task, model recommendation and continuity status.
