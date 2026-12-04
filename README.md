@@ -1,27 +1,32 @@
 # Project MOTE — The Impossible Organism
 
-> **MOTE B — The Living Universe** · An interactive, translucent cosmic organism created for **Things Unimagined**.
+> **M2 — The Explorer** · *"A living companion for exploring the unimaginable."*  
+> Isolated 3D collectible showcase & live cosmic shader engine for **Things Unimagined**.
 
-![Canonical MOTE Visual Reference](docs/reference/MOTE.png)
+![Canonical MOTE M2 — The Explorer Character Sheet](docs/reference/MOTE_M2_SHEET.png)
+
+## Hybrid Collectible `.glb` + Live Cosmic Shader Workflow
+
+To guarantee an **exact Pixar / collectible-sculpt match** to `docs/reference/MOTE_M2_SHEET.png`, this repository uses a **Hybrid `.glb` + Live Shader** architecture:
+
+1. **Ready-to-Use Multi-View Turnaround Plates** (`docs/reference/turnaround/`):
+   - `01-front.png`, `02-three-quarter.png`, `03-side.png`, `04-back.png`, `05-three-quarter-back.png` (512×512 aligned studio plates) + `00-hero-reference.png` (high-res hero material/lighting reference).
+   - Feed `01-front.png`, `03-side.png`, and `04-back.png` (plus `02-three-quarter.png` / `05-three-quarter-back.png` where supported) into **Hyper3D Rodin Gen-2**, **Tripo3D v2.5+**, or **Meshy-5** multi-view Image-to-3D to export `mote-m2.glb`.
+2. **Instant Preview or Permanent Commit**:
+   - **Test live right now**: Drag and drop your `.glb` onto https://nativesequence.github.io/mote/ (or click **Load .glb** in the dock).
+   - **Commit permanently**: Save the exported sculpt to `public/models/mote-m2.glb` — the app auto-loads it on boot, normalizes scale/grounding, upgrades PBR lighting, and injects live pulsing cosmic starlight into the head tendrils, belly spiral galaxy, and lantern alongside the floating orbital magic sphere.
 
 ## Quick Start
 
 ```bash
 npm install
-npm run dev      # Start local Vite dev server (http://localhost:4180)
-npm run build    # Build subpath-safe static bundle to dist/
-npm run verify   # Run zero-dep headless Chrome visual verification (.verification/*.png)
+npm run dev         # Live Vite dev server (http://localhost:4180)
+npm run build       # Subpath-safe static bundle to dist/
+npm run verify      # Headless Chrome visual & live-frame blink verification
+npm run turnaround  # Re-extract clean turnaround plates from docs/reference/MOTE_M2_SHEET.png
 ```
-
-## Live Interactions
-
-- **Move pointer**: MOTE tracks your presence with gentle head tilt and eye gaze.
-- **Hover / stroke across hood or face**: MOTE squints into joyful glowing crescents and releases golden-rose starlight shimmer.
-- **Click / tap MOTE**: Triggers a buoyant joyful hop, an iridescence wave across the scalloped cloak, a solar-heart flare, and a celestial glass-harp chime (when **Sound** is enabled).
-- **Drag / pinch / scroll**: Smooth 360° orbit inspection around MOTE's translucent hood galaxy, parallax inner cosmos, billowing cloak, and belly solar orrery.
-- **Keyboard shortcuts**: `1–4` moods · `R` reset portrait view · `H` hide/show UI · `D` performance telemetry.
 
 ## Cross-Agent Continuity Documentation
 
-This repository is engineered for seamless handoff across **Codex**, **Antigravity**, and **ChatGPT**. Always begin by reading:
+Always read all eleven continuity files before editing:
 `AGENTS.md`, `PROJECT_MOTE.md`, `HANDOFF.md`, `ART_DIRECTION.md`, `ARCHITECTURE.md`, `STATE.md`, `NEXT.md`, `DECISIONS.md`, `EXPERIMENTS.md`, `PREVIEWS.md`, and `PERFORMANCE.md`.

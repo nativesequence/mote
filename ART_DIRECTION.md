@@ -1,37 +1,39 @@
-# ART_DIRECTION.md — Canonical Visual Specification
+# ART_DIRECTION.md — Canonical Visual Specification (M2 — The Explorer)
 
-**Primary Visual Anchor**: [`docs/reference/MOTE.png`](docs/reference/MOTE.png) (plate `A 2` — **MOTE B: The Living Universe**).
+**Sole Canonical Visual Anchor**: [`docs/reference/MOTE_M2_SHEET.png`](docs/reference/MOTE_M2_SHEET.png)  
+**Multi-View Turnaround Plates**: [`docs/reference/turnaround/`](docs/reference/turnaround/) (`01-front.png`, `02-three-quarter.png`, `03-side.png`, `04-back.png`, `05-three-quarter-back.png`, `00-hero-reference.png`)
 
-Every sculptural, shader, color, lighting, and pose decision in Project MOTE must be measured directly against `docs/reference/MOTE.png`.
+**Quality Bar**: **Exact Pixar / collectible-sculpt match** — soft microfiber plush fur, stitched aged leather with brass buckles, knitted wool scarf creases, rolled parchment star maps, luminous translucent nebula tendrils, and a swirling golden-magenta galaxy belly.
 
-## 1. Silhouette & Proportions
+## 1. Proportions & Silhouette (`FRONT`, `3/4 VIEW`, `SIDE`, `BACK`, `3/4 BACK`)
 
-- **Chibi-Celestial Scale**: Oversized domed translucent glass hood accounts for roughly **48–50%** of total character height (`y = 0` at feet soles to `y ≈ 2.42` at crown/halo).
-- **Posture**: Gently grounded on two cute, slightly turned-out pale opalescent feet, torso delicately open with a subtle welcoming S-curve, arms outstretched outward-downward from flared glass sleeves revealing dainty 5-fingered pale lavender hands, head tilted affectionately (~6–8° toward viewer's right, slight chin-up curiosity).
-- **Asymmetric Grace**: The translucent scalloped cloak parts cleanly down the front center (revealing the dark starry belly, golden solar orrery, and plump blown-glass thighs) and billows generously toward the viewer's left in undulating glass petal-lobes, accompanied by a fluttering upper translucent shawl fold behind the left arm.
+- **Chibi Collectible Ratio**: Oversized rounded head (~48% of body height) perched snugly on a plump compact explorer torso with sturdy chubby legs and oversized leather explorer boots (`total normalized height = 1.72` world units, feet grounded at `y = 0`).
+- **Signature Head Tendrils**: 6–7 plump, flame-curved translucent cosmic tendrils fanning backward from behind the leather goggle strap, tapering into luminous upturned golden-amber tips.
+- **Hero Stance**: Warm, inquisitive 3/4 stance with the right hand relaxed near the hip capelet and the left arm raised playfully upward toward a floating golden-violet orbital magic sphere.
 
-## 2. Material & Optical Palette
+## 2. Canonical Color & Material Palette (Matches Palette Swatches on `MOTE_M2_SHEET.png`)
 
-| Surface | Optical Behavior | Canonical Color Range |
+| Material / Organ | Physical Feel & Shader Response | Canonical Palette |
 | --- | --- | --- |
-| **Outer Hood & Scalloped Cloak** | Hand-blown thin-film iridescent glass / jellyfish gossamer. Nearly clear head-on (`alpha ~0.06–0.10`) so inner cosmic organs shine through crisply; luminous pearlescent Fresnel rims (`alpha ~0.65–0.92`) with crisp dual-softbox speculars and glowing caustic hem margins. | Opalescent rose-pearl (`#ffc7d6`), warm champagne-peach (`#ffdeb8`), soft lilac (`#d6c7ff`), whispering ice-aqua (`#b8e6ff`). |
-| **Inner Cosmic Head, Torso & Thighs** | Dark blown-glass vessel containing a genuine 3D depth-parallax starfield and swirling nebula clouds illuminated internally by the belly solar core. | Abyssal midnight indigo (`#080513`), deep cosmic violet (`#181037`), nebula plum-magenta (`#4a1f5c`), warm golden core bounce (`#ffaa66`). |
-| **Crescent Eyes & Cat-Smile** | High-contrast warm luminous emissive SDF shapes floating smoothly on the curved dark cosmic face with soft rose-peach bloom haloes. | Warm cream-white core (`HDR > 2.0`), peach-rose mid glow (`#ff9e96`), soft rose cheek blush. |
-| **Hood Spiral Galaxy** | Tucked inside the upper-left glass dome, gently tilted toward the viewer. Bright golden-cream galactic nucleus spiraling outward into warm amber and cool icy sapphire-cyan arms with embedded pinpoint stars. | Cream-gold core (`#ffe8b8`), warm amber (`#e8a05c`), celestial ice-cyan (`#6ec6ff`). |
-| **Halo Orbital System** | Sleek tilted pearlescent-violet metallic ring + whisper-thin intersecting golden orbital filament rising diagonally from lower-left to upper-right above the hood. Carries 3 glowing warm amber-gold translucent moons + 3 tiny pastel iridescent bead-moons (pink, ice-blue, gold) near the upper-right arc. | Translucent violet-silver ring (`#c8bce8`), glowing amber moons (`#ffcf86` / `#ff9a44`), pastel beads. |
-| **Belly Solar Core & Orrery** | Centered inside the translucent cosmic torso: radiant pulsing peach-gold miniature sun + 4-point subtle starlight flare surrounded by two intersecting tilted slender golden orbital rings with orbiting golden micro-motes. | Star white-gold (`#ffeed2`), warm solar peach (`#ffaa64`), rose corona (`#e8707c`). |
-| **Hands & Feet** | Soft porcelain-opalescent pale lavender with subtle satin sheen and warm blush undertones. | Porcelain lavender (`#e8dbe8`) with soft peach sheen (`#ffd8cc`). |
+| **Plush Velvet Skin** | Soft fine-fuzz Pixar fur with peach subsurface warmth on shadow terminators, rosy freckled cheeks, and warm backlit rim fuzz. | Warm ivory cream (`#f2dfcb`), rosy cheek blush (`#d87478`), soft plum shadows (`#4b344c`). |
+| **Cosmic Head Tendrils** | Translucent luminescent jelly-nebula streaming from the skull: deep indigo roots → electric magenta & icy sky-cyan nebula clouds → glowing amber-gold tips filled with twinkling pinpoint stars. | Deep indigo (`#18124a`), cosmic violet (`#6d38b8`), electric magenta (`#e65cb2`), sky cyan (`#4cc6ff`), luminous gold tips (`#ffbe6b`). |
+| **Belly Spiral Galaxy** | Glowing concave-feeling circular universe window right across MOTE's tummy: blazing golden core spiraling into hot rose-magenta and sapphire-violet cosmic arms. | Gold core (`#ffe29a`), amber arms (`#f29338`), magenta nebula (`#c83c96`), indigo edge (`#2b388c`). |
+| **Aviator Goggles & Brass Hardware** | Weathered satin gold-brass rims, nose bridge, boot buckles, and backpack clasps (`metalness ~0.8`, `roughness ~0.28`) framing starry violet glass lenses. | Satin explorer brass (`#d99a44`), dark espresso leather straps (`#3f2519`). |
+| **Knitted Scarf & Capelet** | Cozy chunky-knit orange-ochre neck scarf transitioning into a warm tan-ochre shoulder capelet embossed with a subtle spiral explorer glyph. | Burnt ochre (`#cf7432`), warm parchment tan (`#dda066`). |
+| **Leather Boots, Backpack & Scrolls** | Softly worn matte chestnut leather with bold stitching, chunky dark soles, rolled cream parchment star-maps, and a dangling brass lantern glowing with a warm 5-point starlight flame. | Chestnut leather (`#5a3826`), dark tread (`#321d14`), starlight lantern gold (`#ffcb68`). |
 
-## 3. Lighting & Backdrop Philosophy
+## 3. Canonical Expressions (7 States)
 
-- **Default Atmosphere — `Atelier` (Canonical `MOTE.png` Look)**: Seamless photographic warm taupe-champagne studio cyclorama (`#8b7b74` upper sweep → `#b3a098` horizon → `#ccbcb4` floor) with soft natural contact shadow beneath MOTE's feet and subtle warm bounced glow. This neutral studio warmth gives MOTE's deep-indigo cosmic interior maximum sculptural contrast while letting the rose-champagne iridescent glass look genuinely physical.
-- **Secondary Atmospheres**:
-  - `Bone Gallery`: Things Unimagined museum limestone daylight (`#ebe5dc` → `#f3eee6`).
-  - `Nocturne`: Deep twilight observatory (`#0c0a18` → `#251d36`) where MOTE acts as its own living celestial lantern.
-- **Selective HDR Bloom**: Bloom threshold stays high (`~0.86` in light studios, `~0.72` in Nocturne) so only the luminous eyes, belly solar core, hood spiral galaxy, amber moons, and strongest glass specular glints bloom softly — never washing out the studio cyclorama.
+1. **Joy**: Open happy D-smile with tongue, bright sparkling wide eyes, rosy cheeks.
+2. **Wonder**: Soft `'o'` gasp mouth, wide starstruck eyes gazing upward at the floating magic orb.
+3. **Surprise**: High raised brows, delighted round `'o'`, energetic hop.
+4. **Curiosity**: Affectionate side head-tilt, gently lifted inquisitive brow, warm closed smile.
+5. **Delight**: Joyful squinted arch eyes (`^ ^`), radiant open laugh, max blush.
+6. **Thinking**: Asymmetric pondering brow, gentle closed smile, thoughtful tilt.
+7. **Playful Wink**: Left eye bright & open, right eye playful closed arch wink, cheerful grin.
 
-## 4. Forbidden Visual Tropes
+## 4. Curated Lighting Atmospheres
 
-- No solid opaque plastic hood (the inner head and hood spiral galaxy MUST remain clearly legible through the glass).
-- No flat billboarded eyes floating detached off the head surface.
-- No neon-purple-on-black default UI dashboard or cluttering panels obscuring MOTE.
+- **`Sanctuary` (Default)**: Enchanted twilight-violet observatory (`#120d1f` → `#362334`) with warm golden magic-orb key light, cool lavender fill, warm golden backlight rim, and lantern floor glow — matching the hero panel of `MOTE_M2_SHEET.png`.
+- **`Turnaround`**: Matte dark charcoal-plum studio (`#1f1a24` → `#342b38`) matching the top-right Turnaround strip for inspecting `.glb` sculpt fidelity cleanly.
+- **`Gallery`**: Bright Things Unimagined Bone limestone museum vitrine (`#e6dfd6` → `#efe9e0`).

@@ -12,6 +12,7 @@ const fragmentShader = /* glsl */ `
   uniform float uTime;
   uniform float uSpinSpeed;
   uniform float uIntensity;
+  uniform float uCoreBacking;
 
   varying vec2 vUv;
 
@@ -51,67 +52,70 @@ const fragmentShader = /* glsl */ `
     float angle = atan(p.y, p.x);
     float spin = uTime * uSpinSpeed;
 
-    // Tight dramatic MOTE.png spiral vortex inside the translucent left hood dome
-    float twist = 7.4 * log(r + 0.065);
+    // Dramatic warm golden-rose-violet spiral galaxy matching M2's glowing belly & floating magic orb!
+    float twist = 6.4 * log(r + 0.072);
     float spiralAngle = angle + twist - spin;
 
-    float armPrimary   = pow(max(0.5 + 0.5 * cos(spiralAngle * 2.0), 1e-4), 2.8);
-    float armSecondary = pow(max(0.5 + 0.5 * cos(spiralAngle * 4.0 + 0.8), 1e-4), 3.8);
+    float armPrimary   = pow(max(0.5 + 0.5 * cos(spiralAngle * 2.0), 1e-4), 2.3);
+    float armSecondary = pow(max(0.5 + 0.5 * cos(spiralAngle * 4.0 + 0.8), 1e-4), 3.4);
 
-    vec2 nebCoord = vec2(cos(spiralAngle) * r, sin(spiralAngle) * r) * 4.4;
-    float n = fbm(nebCoord + vec2(spin * 0.12, -spin * 0.08));
-    float dustLane = smoothstep(0.24, 0.78, fbm(nebCoord * 2.2 + 4.2));
+    vec2 nebCoord = vec2(cos(spiralAngle) * r, sin(spiralAngle) * r) * 4.0;
+    float n = fbm(nebCoord + vec2(spin * 0.14, -spin * 0.10));
+    float dustLane = smoothstep(0.22, 0.78, fbm(nebCoord * 2.1 + 4.2));
 
     float radialFade = smoothstep(1.0, 0.14, r);
-    float core = exp(-r * r * 22.0);
-    float innerHalo = exp(-r * 4.6);
+    float core = exp(-r * r * 24.0);
+    float innerHalo = exp(-r * 4.4);
 
-    // Deep cosmic obsidian dust lanes give crisp contrast inside the glass hood!
-    vec3 darkDust    = vec3(0.008, 0.012, 0.036);
-    vec3 colCore     = vec3(2.45, 1.65, 0.86);
-    vec3 colWarmArm  = vec3(1.05, 0.52, 0.22);
-    vec3 colCyanArm  = vec3(0.16, 0.58, 1.08);
-    vec3 colCobalt   = vec3(0.06, 0.16, 0.42);
+    // Exact M2 belly galaxy palette: blazing gold heart -> fiery amber-rose arms -> rich magenta-violet -> deep indigo-cyan rim
+    vec3 deepCosmic   = mix(vec3(0.02, 0.012, 0.065), vec3(0.11, 0.055, 0.24), smoothstep(0.15, 0.85, r));
+    vec3 colCore      = vec3(2.25, 1.48, 0.62);
+    vec3 colGoldArm   = vec3(1.48, 0.62, 0.16);
+    vec3 colMagenta   = vec3(0.92, 0.18, 0.64);
+    vec3 colBlueEdge  = vec3(0.22, 0.36, 0.94);
 
-    vec3 armColor = mix(colWarmArm, colCyanArm, smoothstep(0.14, 0.58, r));
-    armColor = mix(armColor, colCobalt, smoothstep(0.62, 0.96, r));
+    vec3 armColor = mix(colGoldArm, colMagenta, smoothstep(0.14, 0.56, r));
+    armColor = mix(armColor, colBlueEdge, smoothstep(0.54, 0.94, r));
 
-    float armMask = (armPrimary * 0.95 + armSecondary * 0.48) * (0.48 + 0.80 * n);
-    armMask *= mix(0.20, 1.32, dustLane);
+    float armMask = (armPrimary * 0.98 + armSecondary * 0.44) * (0.48 + 0.82 * n);
+    armMask *= mix(0.26, 1.30, dustLane);
 
-    vec3 col = darkDust;
-    col += armColor * armMask * radialFade * 1.48;
-    col += colWarmArm * innerHalo * 0.65;
-    col += colCore * core * 1.32;
+    vec3 col = deepCosmic * uCoreBacking;
+    col += armColor * armMask * radialFade * 1.42;
+    col += colGoldArm * innerHalo * 0.52;
+    col += colCore * core * 1.05;
 
+    // Bright pinpoint golden & icy-white stars scattered across the spiral belly
     vec2 starGrid = floor(p * 18.0);
     float starRnd = hash21(starGrid);
     vec2 starLocal = fract(p * 18.0) - 0.5;
-    float starDot = smoothstep(0.12, 0.0, length(starLocal)) * step(0.83, starRnd);
-    col += vec3(1.3, 1.25, 1.45) * starDot * radialFade;
+    float starDot = smoothstep(0.15, 0.0, length(starLocal)) * step(0.78, starRnd);
+    col += vec3(1.65, 1.32, 1.12) * starDot * radialFade * (0.65 + 0.35 * sin(uTime * 3.8 + starRnd * 24.0));
 
     col *= uIntensity;
-    float discAlpha = smoothstep(1.0, 0.34, r) * 0.90;
-    float lightAlpha = clamp((core + innerHalo * 0.68 + armMask * radialFade * 0.98), 0.0, 1.0);
-    float alpha = clamp(max(discAlpha * (0.58 + 0.42 * armPrimary), lightAlpha) * smoothstep(1.0, 0.72, r), 0.0, 0.97);
+    float portalAlpha = smoothstep(1.0, 0.42, r) * 0.94 * uCoreBacking;
+    float lightAlpha = clamp((core + innerHalo * 0.65 + armMask * radialFade * 0.96), 0.0, 1.0) * smoothstep(1.0, 0.70, r);
+    float alpha = clamp(max(portalAlpha, lightAlpha), 0.0, 0.97);
 
     if (alpha < 0.01) discard;
-    gl_FragColor = vec4(clamp(col, vec3(0.0), vec3(6.0)), alpha);
+    gl_FragColor = vec4(clamp(col, vec3(0.0), vec3(4.8)), alpha);
   }
 `;
 
-export function createSpiralGalaxyMaterial() {
+export function createSpiralGalaxyMaterial({ additive = false, intensity = 0.88 } = {}) {
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
-      uSpinSpeed: { value: 0.24 },
-      uIntensity: { value: 1.08 },
+      uSpinSpeed: { value: 0.34 },
+      uIntensity: { value: intensity },
+      uCoreBacking: { value: additive ? 0.0 : 1.0 },
     },
     vertexShader,
     fragmentShader,
     transparent: true,
     depthWrite: false,
     depthTest: true,
+    blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
     side: THREE.DoubleSide,
   });
 }

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Project MOTE — The Living Universe | Things Unimagined</title>
+    <title>MOTE — M2 The Explorer | Things Unimagined</title>
     <meta
       name="description"
-      content="Project MOTE — The Impossible Organism (MOTE B: The Living Universe). An interactive translucent cosmic organism for Things Unimagined."
+      content="Project MOTE — The Impossible Organism (M2: The Explorer). Interactive 3D collectible showcase & live cosmic shader engine for Things Unimagined."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,13 +16,33 @@
     />
   </head>
   <body>
-    <main id="stage" aria-label="Interactive 3D exhibition of MOTE, The Living Universe">
+    <main id="stage" aria-label="Interactive 3D exhibition of MOTE M2 — The Explorer">
       <canvas id="mote-canvas"></canvas>
 
       <header class="plaque" id="plaque">
-        <p class="plaque-eyebrow">Things Unimagined · Project MOTE</p>
-        <h1 class="plaque-title">MOTE <span class="plaque-edition">B · The Living Universe</span></h1>
+        <p class="plaque-eyebrow">Things Unimagined · The Impossible Organism</p>
+        <h1 class="plaque-title">MOTE <span class="plaque-edition">M2 · The Explorer</span></h1>
+        <p class="plaque-asset" id="asset-badge">Stand-In Sculpt · Drop .glb to Preview Exact Sculpt</p>
       </header>
+
+      <div class="top-tools" id="top-tools" aria-label="Sculpt and exhibition tools">
+        <button type="button" class="tool-btn tool-btn-primary" id="btn-load-glb" title="Load a Rodin / Tripo / Meshy / Blender .glb sculpt">Load .glb</button>
+        <button type="button" class="tool-btn" id="btn-rotate-glb" hidden title="Rotate loaded .glb by 90 degrees">Rot 90°</button>
+        <span class="dock-divider" aria-hidden="true"></span>
+        <button type="button" class="tool-btn" id="btn-fx" aria-pressed="true" title="Toggle live cosmic FX & shader shimmer">Live FX</button>
+        <button type="button" class="tool-btn" id="btn-sound" aria-pressed="false">Sound</button>
+        <button type="button" class="tool-btn" id="btn-calm" aria-pressed="false">Calm</button>
+        <span class="dock-divider" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="chrome-toggle"
+          id="btn-chrome-toggle"
+          aria-label="Toggle exhibition controls"
+          title="Hide / Show UI (H)"
+        >
+          Hide UI
+        </button>
+      </div>
 
       <aside class="diagnostics" id="diagnostics" hidden aria-live="polite">
         <span id="diag-fps">-- fps</span>
@@ -34,21 +54,32 @@
         <span id="diag-tier">high</span>
       </aside>
 
+      <div class="drop-overlay" id="drop-overlay" hidden>
+        <div class="drop-card">
+          <p class="drop-eyebrow">Hybrid Collectible Loader</p>
+          <h2>Drop <code>mote-m2.glb</code> to Preview</h2>
+          <p>Auto-normalizes Rodin, Tripo3D, Meshy &amp; Blender sculpts with live cosmic shaders &amp; lighting</p>
+        </div>
+      </div>
+
+      <input type="file" id="glb-file-input" accept=".glb,.gltf" hidden />
+
       <p class="whisper-hint" id="whisper-hint">
-        Hover to pet · Click to chime · Drag to orbit
+        Hover to pet · Click to chime · Drag to orbit · Drop .glb to load sculpt
       </p>
 
       <nav class="dock" id="museum-dock" aria-label="Exhibition controls">
-        <div class="dock-group" role="group" aria-label="Organism mood">
-          <span class="dock-label">State</span>
-          <div class="dock-pills" id="mood-controls"></div>
+        <div class="dock-group" role="group" aria-label="Expressions">
+          <span class="dock-label">Mood</span>
+          <div class="dock-pills" id="expr-controls"></div>
         </div>
 
         <span class="dock-divider" aria-hidden="true"></span>
 
-        <div class="dock-group" role="group" aria-label="Camera views">
-          <span class="dock-label">Inspect</span>
+        <div class="dock-group" role="group" aria-label="Turnaround views">
+          <span class="dock-label">View</span>
           <div class="dock-pills" id="camera-controls"></div>
+          <button type="button" class="dock-btn" id="btn-spin" aria-pressed="false" title="Turntable rotation">Spin</button>
         </div>
 
         <span class="dock-divider" aria-hidden="true"></span>
@@ -57,28 +88,11 @@
           <span class="dock-label">Light</span>
           <div class="dock-pills" id="env-controls"></div>
         </div>
-
-        <span class="dock-divider" aria-hidden="true"></span>
-
-        <div class="dock-actions">
-          <button type="button" class="dock-btn" id="btn-sound" aria-pressed="false">Sound</button>
-          <button type="button" class="dock-btn" id="btn-calm" aria-pressed="false">Calm</button>
-        </div>
       </nav>
-
-      <button
-        type="button"
-        class="chrome-toggle"
-        id="btn-chrome-toggle"
-        aria-label="Toggle exhibition controls"
-        title="Hide / Show UI (H)"
-      >
-        Hide UI
-      </button>
 
       <div class="webgl-fallback" id="webgl-fallback" hidden>
         <h2>WebGL2 Required</h2>
-        <p>Project MOTE requires a WebGL2-capable browser to render its real-time translucent universe.</p>
+        <p>Project MOTE requires a WebGL2-capable browser to render its real-time 3D showcase.</p>
       </div>
     </main>
 

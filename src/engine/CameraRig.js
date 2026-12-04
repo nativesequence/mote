@@ -1,30 +1,39 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
+/**
+ * Curated turnaround & hero camera views matching docs/reference/MOTE_M2_SHEET.png
+ */
 export const CAMERA_PRESETS = {
   hero: {
     id: 'hero',
-    label: 'Portrait',
-    position: new THREE.Vector3(-0.08, 1.32, 5.15),
-    target: new THREE.Vector3(-0.04, 1.18, 0.0),
+    label: 'Hero 3/4',
+    position: new THREE.Vector3(-0.72, 1.18, 4.15),
+    target: new THREE.Vector3(0.02, 0.94, 0.0),
   },
-  cosmos: {
-    id: 'cosmos',
-    label: 'Galaxy',
-    position: new THREE.Vector3(-0.92, 2.02, 2.38),
-    target: new THREE.Vector3(-0.14, 1.78, 0.08),
+  front: {
+    id: 'front',
+    label: 'Front',
+    position: new THREE.Vector3(0.0, 1.08, 4.25),
+    target: new THREE.Vector3(0.0, 0.92, 0.0),
   },
-  orrery: {
-    id: 'orrery',
-    label: 'Core',
-    position: new THREE.Vector3(0.28, 0.96, 2.08),
-    target: new THREE.Vector3(0.02, 0.86, 0.16),
+  side: {
+    id: 'side',
+    label: 'Side',
+    position: new THREE.Vector3(4.15, 1.08, 0.35),
+    target: new THREE.Vector3(-0.08, 0.92, 0.0),
   },
-  cloak: {
-    id: 'cloak',
-    label: 'Cloak',
-    position: new THREE.Vector3(-2.85, 1.66, -2.55),
-    target: new THREE.Vector3(-0.06, 1.18, 0.0),
+  back: {
+    id: 'back',
+    label: 'Back',
+    position: new THREE.Vector3(-0.35, 1.14, -4.18),
+    target: new THREE.Vector3(0.0, 0.92, 0.0),
+  },
+  closeup: {
+    id: 'closeup',
+    label: 'Face',
+    position: new THREE.Vector3(-0.32, 1.38, 2.18),
+    target: new THREE.Vector3(0.02, 1.24, 0.08),
   },
 };
 
@@ -35,9 +44,9 @@ export class CameraRig {
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.065;
     this.controls.enablePan = false;
-    this.controls.minDistance = 1.65;
-    this.controls.maxDistance = 7.2;
-    this.controls.minPolarAngle = 0.28;
+    this.controls.minDistance = 1.45;
+    this.controls.maxDistance = 6.8;
+    this.controls.minPolarAngle = 0.25;
     this.controls.maxPolarAngle = Math.PI * 0.54;
     this.controls.rotateSpeed = 0.72;
     this.controls.zoomSpeed = 0.82;
@@ -46,7 +55,6 @@ export class CameraRig {
     this.goalPos = CAMERA_PRESETS.hero.position.clone();
     this.goalTarget = CAMERA_PRESETS.hero.target.clone();
 
-    // Cancel camera preset flight if visitor manually drags or zooms
     this.controls.addEventListener('start', () => {
       this.transitioning = false;
     });

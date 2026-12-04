@@ -6,53 +6,53 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { createStudioEnvironment } from './StudioEnv.js';
 
 export const ENVIRONMENTS = {
-  atelier: {
-    id: 'atelier',
-    label: 'Atelier',
-    caption: 'Warm taupe studio cyclorama (canonical MOTE.png lighting)',
-    topColor: '#86736b',
-    midColor: '#ae9990',
-    floorColor: '#ccb7ad',
-    horizonGlow: '#d7c0b6',
-    shadowOpacity: 0.44,
-    keyIntensity: 2.25,
-    fillIntensity: 1.18,
-    rimIntensity: 1.65,
-    exposure: 1.05,
-    darkMode: 0.0,
-    uiTheme: 'light',
+  sanctuary: {
+    id: 'sanctuary',
+    label: 'Sanctuary',
+    caption: 'Enchanted twilight-violet observatory with warm golden bounce (M2 sheet hero lighting)',
+    topColor: '#120d1f',
+    midColor: '#241933',
+    floorColor: '#362334',
+    horizonGlow: '#61344d',
+    shadowOpacity: 0.62,
+    keyIntensity: 2.35,
+    fillIntensity: 1.25,
+    rimIntensity: 2.15,
+    exposure: 1.08,
+    darkMode: 1.0,
+    uiTheme: 'dark',
+  },
+  turnaround: {
+    id: 'turnaround',
+    label: 'Turnaround',
+    caption: 'Neutral matte charcoal-plum sculpt studio (M2 turnaround inspection lighting)',
+    topColor: '#1f1a24',
+    midColor: '#2a2330',
+    floorColor: '#342b38',
+    horizonGlow: '#44374b',
+    shadowOpacity: 0.56,
+    keyIntensity: 2.45,
+    fillIntensity: 1.45,
+    rimIntensity: 1.75,
+    exposure: 1.06,
+    darkMode: 1.0,
+    uiTheme: 'dark',
   },
   gallery: {
     id: 'gallery',
     label: 'Gallery',
-    caption: 'Things Unimagined limestone daylight vitrine',
+    caption: 'Things Unimagined Bone limestone museum daylight vitrine',
     topColor: '#d6cfc4',
     midColor: '#e6dfd6',
     floorColor: '#efe9e0',
     horizonGlow: '#faf4ec',
-    shadowOpacity: 0.24,
+    shadowOpacity: 0.30,
     keyIntensity: 2.25,
-    fillIntensity: 1.25,
+    fillIntensity: 1.35,
     rimIntensity: 1.35,
     exposure: 1.0,
     darkMode: 0.0,
     uiTheme: 'light',
-  },
-  nocturne: {
-    id: 'nocturne',
-    label: 'Nocturne',
-    caption: 'Deep twilight observatory illuminated by MOTE itself',
-    topColor: '#0b0916',
-    midColor: '#161128',
-    floorColor: '#221a35',
-    horizonGlow: '#37244d',
-    shadowOpacity: 0.55,
-    keyIntensity: 1.25,
-    fillIntensity: 0.72,
-    rimIntensity: 1.85,
-    exposure: 1.08,
-    darkMode: 1.0,
-    uiTheme: 'dark',
   },
 };
 
@@ -74,15 +74,15 @@ const cycloramaFragment = /* glsl */ `
   varying vec3 vWorldPos;
 
   void main() {
-    vec3 dir = normalize(vWorldPos - vec3(0.0, 1.2, 0.0));
+    vec3 dir = normalize(vWorldPos - vec3(0.0, 1.0, 0.0));
     float h = dir.y;
 
     vec3 col = mix(uMidColor, uTopColor, smoothstep(-0.05, 0.62, h));
-    col = mix(col, uFloorColor, smoothstep(0.05, -0.32, h));
+    col = mix(col, uFloorColor, smoothstep(0.05, -0.30, h));
 
-    float dSpot = length(dir.xy - vec2(0.0, 0.02)) * 2.1;
+    float dSpot = length(dir.xy - vec2(0.0, 0.02)) * 2.0;
     float backSpot = exp(-(dSpot * dSpot));
-    col = mix(col, uHorizonGlow, backSpot * 0.22);
+    col = mix(col, uHorizonGlow, backSpot * 0.28);
 
     gl_FragColor = vec4(clamp(col, vec3(0.0), vec3(4.0)), 1.0);
   }
@@ -106,19 +106,21 @@ const groundShadowFragment = /* glsl */ `
 
   void main() {
     vec2 p = (vUv - 0.5) * 2.0;
-    vec2 footL = (p - vec2(-0.08, 0.04)) * vec2(4.2, 5.2);
-    vec2 footR = (p - vec2(0.11, 0.02)) * vec2(4.2, 5.2);
-    vec2 cloakSoft = (p - vec2(-0.14, -0.02)) * vec2(1.55, 2.65);
+    vec2 bootL = (p - vec2(-0.10, 0.02)) * vec2(4.0, 4.4);
+    vec2 bootR = (p - vec2( 0.10, 0.02)) * vec2(4.0, 4.4);
+    vec2 bodySoft = p * vec2(1.85, 2.05);
 
-    float contact = exp(-dot(footL, footL) * 2.1) * 0.85 + exp(-dot(footR, footR) * 2.1) * 0.85;
-    float softPenumbra = exp(-dot(cloakSoft, cloakSoft) * 1.45) * 0.52;
-    float warmCaustic = exp(-dot((p - vec2(0.0, 0.05)) * 2.3, (p - vec2(0.0, 0.05)) * 2.3)) * 0.16;
+    float contact = exp(-dot(bootL, bootL) * 2.2) * 0.85 + exp(-dot(bootR, bootR) * 2.2) * 0.85;
+    float penumbra = exp(-dot(bodySoft, bodySoft) * 1.65) * 0.55;
+    // Warm amber ground light bounce from the dangling starlight lantern on M2's right side!
+    vec2 lanternSpot = (p - vec2(-0.30, 0.06)) * 2.4;
+    float lanternGlow = exp(-dot(lanternSpot, lanternSpot) * 1.8) * 0.32;
 
-    float alpha = clamp((contact * uHoverFade + softPenumbra) * uOpacity, 0.0, 0.82);
-    vec3 col = mix(uShadowColor, uBounceColor, warmCaustic);
+    float alpha = clamp((contact * uHoverFade + penumbra) * uOpacity, 0.0, 0.85);
+    vec3 col = mix(uShadowColor, uBounceColor, lanternGlow);
 
     if (alpha < 0.004) discard;
-    gl_FragColor = vec4(col, alpha);
+    gl_FragColor = vec4(clamp(col, vec3(0.0), vec3(4.0)), alpha);
   }
 `;
 
@@ -126,11 +128,11 @@ export class SceneManager {
   constructor(canvas, config) {
     this.canvas = canvas;
     this.config = config;
-    this.envId = config.env || 'atelier';
+    this.envId = config.env || 'sanctuary';
     this.sceneStats = { calls: 0, triangles: 0 };
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(33, window.innerWidth / window.innerHeight, 0.1, 60);
+    this.camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 60);
 
     this.renderer = new THREE.WebGLRenderer({
       canvas,
@@ -156,10 +158,10 @@ export class SceneManager {
   _buildCycloramaAndFloor() {
     this.cycloramaMat = new THREE.ShaderMaterial({
       uniforms: {
-        uTopColor: { value: new THREE.Color('#8b7b74') },
-        uMidColor: { value: new THREE.Color('#b3a098') },
-        uFloorColor: { value: new THREE.Color('#ccbcb4') },
-        uHorizonGlow: { value: new THREE.Color('#d7c4bc') },
+        uTopColor: { value: new THREE.Color('#120d1f') },
+        uMidColor: { value: new THREE.Color('#241933') },
+        uFloorColor: { value: new THREE.Color('#362334') },
+        uHorizonGlow: { value: new THREE.Color('#61344d') },
       },
       vertexShader: cycloramaVertex,
       fragmentShader: cycloramaFragment,
@@ -172,9 +174,9 @@ export class SceneManager {
 
     this.shadowMat = new THREE.ShaderMaterial({
       uniforms: {
-        uOpacity: { value: 0.34 },
-        uShadowColor: { value: new THREE.Color('#3b2d2b') },
-        uBounceColor: { value: new THREE.Color('#8f6858') },
+        uOpacity: { value: 0.62 },
+        uShadowColor: { value: new THREE.Color('#090612') },
+        uBounceColor: { value: new THREE.Color('#7a4522') },
         uHoverFade: { value: 1.0 },
       },
       vertexShader: groundShadowVertex,
@@ -190,19 +192,23 @@ export class SceneManager {
   }
 
   _buildStudioLights() {
-    this.hemiLight = new THREE.HemisphereLight('#fff4ee', '#7f6965', 1.1);
+    // Pixar-style 3-point warm-key / cool-lavender-fill / golden-amber-rim lighting
+    this.hemiLight = new THREE.HemisphereLight('#f6e8ff', '#5c3c36', 1.15);
     this.scene.add(this.hemiLight);
 
-    this.keyLight = new THREE.DirectionalLight('#fff5eb', 2.15);
-    this.keyLight.position.set(-2.8, 4.4, 3.6);
+    // Warm front-right golden key (echoing the glowing orbital magic orb!)
+    this.keyLight = new THREE.DirectionalLight('#ffecd6', 2.35);
+    this.keyLight.position.set(2.6, 3.8, 3.6);
     this.scene.add(this.keyLight);
 
-    this.fillLight = new THREE.DirectionalLight('#e8d4f8', 1.15);
-    this.fillLight.position.set(3.4, 2.2, 2.2);
+    // Soft cosmic lavender fill from left
+    this.fillLight = new THREE.DirectionalLight('#c4a8ff', 1.25);
+    this.fillLight.position.set(-3.4, 2.2, 2.4);
     this.scene.add(this.fillLight);
 
-    this.rimLight = new THREE.DirectionalLight('#ffd3b6', 1.55);
-    this.rimLight.position.set(0.6, 2.8, -3.5);
+    // Warm golden backlight rim illuminating cosmic head tendrils & leather backpack
+    this.rimLight = new THREE.DirectionalLight('#ffc488', 2.15);
+    this.rimLight.position.set(-1.4, 2.8, -3.5);
     this.scene.add(this.rimLight);
   }
 
@@ -223,6 +229,7 @@ export class SceneManager {
     const height = window.innerHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, profile.maxDpr);
 
+    // Native HalfFloat EffectComposer + explicit OutputPass depthTest/needsSwap=false (zero frame blinking!)
     this.composer = new EffectComposer(this.renderer);
     this.composer.setPixelRatio(dpr);
     this.composer.setSize(width, height);
@@ -245,7 +252,7 @@ export class SceneManager {
   }
 
   setEnvironment(envId) {
-    const env = ENVIRONMENTS[envId] || ENVIRONMENTS.atelier;
+    const env = ENVIRONMENTS[envId] || ENVIRONMENTS.sanctuary;
     this.envId = env.id;
 
     this.cycloramaMat.uniforms.uTopColor.value.set(env.topColor);
@@ -254,7 +261,7 @@ export class SceneManager {
     this.cycloramaMat.uniforms.uHorizonGlow.value.set(env.horizonGlow);
 
     this.shadowMat.uniforms.uOpacity.value = env.shadowOpacity;
-    this.shadowMat.uniforms.uShadowColor.value.set(env.darkMode > 0.5 ? '#06040d' : '#3b2d2b');
+    this.shadowMat.uniforms.uShadowColor.value.set(env.darkMode > 0.5 ? '#090612' : '#42332d');
 
     this.keyLight.intensity = env.keyIntensity;
     this.fillLight.intensity = env.fillIntensity;
@@ -262,8 +269,8 @@ export class SceneManager {
     this.renderer.toneMappingExposure = env.exposure;
 
     if (this.bloomPass) {
-      this.bloomPass.threshold = env.darkMode > 0.5 ? 0.85 : this.config.profile.bloomThreshold;
-      this.bloomPass.strength = env.darkMode > 0.5 ? 0.52 : this.config.profile.bloomStrength;
+      this.bloomPass.threshold = env.darkMode > 0.5 ? 0.94 : 1.15;
+      this.bloomPass.strength = env.darkMode > 0.5 ? this.config.profile.bloomStrength : 0.30;
     }
 
     document.documentElement.dataset.theme = env.uiTheme;

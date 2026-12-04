@@ -1,7 +1,7 @@
 /**
- * Parses URL parameters and computes adaptive rendering quality budgets.
- * Supports: ?tier=high|balanced|low, ?calm=1, ?mood=joyful|curious|dreaming|resonant,
- *           ?env=atelier|gallery|nocturne, ?debug=1, ?freeze=1
+ * Parses URL parameters and computes adaptive rendering quality budgets for MOTE M2 — The Explorer.
+ * Supports: ?tier=high|balanced|low, ?expr=joy|wonder|surprise|curiosity|delight|thinking|wink,
+ *           ?env=sanctuary|turnaround|gallery, ?calm=1, ?debug=1, ?freeze=1, ?fx=0
  */
 export function resolveRuntimeConfig() {
   const params = new URLSearchParams(window.location.search);
@@ -17,20 +17,18 @@ export function resolveRuntimeConfig() {
     high: {
       maxDpr: 2.0,
       bloom: true,
-      bloomStrength: 0.36,
+      bloomStrength: 0.42,
       bloomRadius: 0.56,
-      bloomThreshold: 1.12,
+      bloomThreshold: 0.96,
       shadowMapSize: 1024,
-      starDensity: 1.0,
     },
     balanced: {
       maxDpr: 1.5,
       bloom: true,
-      bloomStrength: 0.32,
-      bloomRadius: 0.52,
-      bloomThreshold: 1.14,
+      bloomStrength: 0.36,
+      bloomRadius: 0.50,
+      bloomThreshold: 1.0,
       shadowMapSize: 512,
-      starDensity: 0.85,
     },
     low: {
       maxDpr: 1.0,
@@ -39,24 +37,24 @@ export function resolveRuntimeConfig() {
       bloomRadius: 0,
       bloomThreshold: 1.0,
       shadowMapSize: 512,
-      starDensity: 0.65,
     },
   };
 
-  const validMoods = ['joyful', 'curious', 'dreaming', 'resonant'];
-  const rawMood = (params.get('mood') || 'joyful').toLowerCase();
-  const mood = validMoods.includes(rawMood) ? rawMood : 'joyful';
+  const validExprs = ['joy', 'wonder', 'surprise', 'curiosity', 'delight', 'thinking', 'wink'];
+  const rawExpr = (params.get('expr') || params.get('mood') || 'joy').toLowerCase();
+  const expression = validExprs.includes(rawExpr) ? rawExpr : 'joy';
 
-  const validEnvs = ['atelier', 'gallery', 'nocturne'];
-  const rawEnv = (params.get('env') || 'atelier').toLowerCase();
-  const env = validEnvs.includes(rawEnv) ? rawEnv : 'atelier';
+  const validEnvs = ['sanctuary', 'turnaround', 'gallery'];
+  const rawEnv = (params.get('env') || 'sanctuary').toLowerCase();
+  const env = validEnvs.includes(rawEnv) ? rawEnv : 'sanctuary';
 
   return {
     tier,
     profile: tierProfiles[tier],
     calm: params.get('calm') === '1' || reducedMotion,
-    mood,
+    expression,
     env,
+    fx: params.get('fx') !== '0',
     debug: params.get('debug') === '1',
     freeze: params.get('freeze') === '1',
   };

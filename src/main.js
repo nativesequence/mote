@@ -3,7 +3,7 @@ import './style.css';
 import { resolveRuntimeConfig } from './engine/QualityTier.js';
 import { SceneManager } from './engine/SceneManager.js';
 import { CameraRig } from './engine/CameraRig.js';
-import { MoteOrganism } from './mote/MoteOrganism.js';
+import { M2Organism } from './mote/M2Organism.js';
 import { CosmicAudio } from './audio/CosmicAudio.js';
 import { MuseumControls } from './ui/MuseumControls.js';
 
@@ -16,40 +16,25 @@ function boot() {
   try {
     sceneMgr = new SceneManager(canvas, config);
   } catch (err) {
-    console.error('[Project MOTE] Failed to initialize WebGL2 renderer:', err);
+    console.error('[Project MOTE M2] Failed to initialize WebGL2 renderer:', err);
     fallback.hidden = false;
     return;
   }
 
   const cameraRig = new CameraRig(sceneMgr.camera, canvas);
-  const mote = new MoteOrganism();
+  const mote = new M2Organism();
   const audio = new CosmicAudio();
 
-  mote.behavior.setMood(config.mood);
+  mote.behavior.setExpression(config.expression);
   mote.behavior.setCalm(config.calm);
+  mote.setLiveFxEnabled(config.fx);
+
   const initialEnv = sceneMgr.setEnvironment(config.env);
   mote.setBackdropDarkness(initialEnv.darkMode);
 
   sceneMgr.scene.add(mote.root);
 
-  const controls = new MuseumControls({
-    initialMood: config.mood,
-    initialEnv: config.env,
-    initialCalm: config.calm,
-    initialDebug: config.debug,
-    tier: config.tier,
-    onMoodChange: (moodId) => mote.behavior.setMood(moodId),
-    onCameraPreset: (presetId) => cameraRig.flyToPreset(presetId),
-    onEnvChange: (envId) => {
-      const env = sceneMgr.setEnvironment(envId);
-      mote.setBackdropDarkness(env.darkMode);
-    },
-    onSoundToggle: () => audio.toggle(),
-    onCalmToggle: (calm) => mote.behavior.setCalm(calm),
-  });
-
   function renderFrozenStep() {
-    // Advance behavior smoothly enough so mood/eye transitions settle cleanly when testing in ?freeze=1
     for (let i = 0; i < 18; i++) {
       mote.update(0.12, 0.0, sceneMgr.camera);
     }
@@ -58,11 +43,66 @@ function boot() {
     controls.updateDiagnostics(60, sceneMgr.sceneStats);
   }
 
-  // Expose lightweight inspection handle for automated testing & future embedding
+  const controls = new MuseumControls({
+    initialExpression: config.expression,
+    initialEnv: config.env,
+    initialCalm: config.calm,
+    initialFx: config.fx,
+    initialDebug: config.debug,
+    tier: config.tier,
+    onExpressionChange: (id) => {
+      mote.behavior.setExpression(id);
+      if (config.freeze) renderFrozenStep();
+    },
+    onCameraPreset: (presetId) => {
+      cameraRig.flyToPreset(presetId);
+    },
+    onSpinToggle: (enabled) => {
+      mote.setTurntable(enabled);
+    },
+    onEnvChange: (envId) => {
+      const env = sceneMgr.setEnvironment(envId);
+      mote.setBackdropDarkness(env.darkMode);
+      if (config.freeze) renderFrozenStep();
+    },
+    onGlbFileSelected: async (file) => {
+      try {
+        await mote.loadGlbFile(file);
+        controls.setAssetStatus(mote.getAssetStatus());
+        mote.emitInteractionBurst(new THREE.Vector3(0, 1.0, 0.2), 28, 1.1);
+        audio.playJoyChime(0.8);
+        if (config.freeze) renderFrozenStep();
+      } catch (err) {
+        console.error('[Project MOTE M2] Failed to load dropped .glb:', err);
+      }
+    },
+    onRotateGlb: () => {
+      mote.rotateGlbQuarterTurn();
+      if (config.freeze) renderFrozenStep();
+    },
+    onFxToggle: (enabled) => {
+      mote.setLiveFxEnabled(enabled);
+      if (config.freeze) renderFrozenStep();
+    },
+    onSoundToggle: () => audio.toggle(),
+    onCalmToggle: (calm) => mote.behavior.setCalm(calm),
+  });
+
+  controls.setAssetStatus(mote.getAssetStatus());
+
+  // Automatically mount canonical bundled collectible sculpt (`public/models/mote-m2.glb`) when present
+  mote.tryAutoLoadBundledGlb('./models/mote-m2.glb').then((asset) => {
+    if (asset) {
+      controls.setAssetStatus(mote.getAssetStatus());
+      if (config.freeze) renderFrozenStep();
+    }
+  });
+
+  // Programmatic handle for automated verification & future Things Unimagined embedding
   window.__projectMote = {
-    setMood: (id) => {
-      controls.setActiveMood(id);
-      mote.behavior.setMood(id);
+    setExpression: (id) => {
+      controls.setActiveExpression(id);
+      mote.behavior.setExpression(id);
       if (config.freeze) renderFrozenStep();
     },
     setEnvironment: (id) => {
@@ -83,9 +123,10 @@ function boot() {
     },
     toggleChrome: () => controls.toggleChrome(),
     getStats: () => ({
-      mood: mote.behavior.moodId,
+      expression: mote.behavior.expressionId,
       env: sceneMgr.envId,
       tier: config.tier,
+      asset: mote.getAssetStatus(),
       calls: sceneMgr.sceneStats.calls,
       triangles: sceneMgr.sceneStats.triangles,
     }),
@@ -146,7 +187,7 @@ function boot() {
     const hits = raycaster.intersectObjects(mote.hitTargets, false);
     if (hits.length > 0) {
       mote.behavior.triggerJoyHop();
-      mote.emitInteractionBurst(hits[0].point, 22, 1.05);
+      mote.emitInteractionBurst(hits[0].point, 24, 1.05);
       audio.playJoyChime();
     }
   });
