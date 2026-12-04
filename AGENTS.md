@@ -1,6 +1,6 @@
 # Project MOTE production contract
 
-Start with HANDOFF.md, CHECKPOINT.json, PROJECT_MOTE.md, the original docs/reference/MOTE_M2_SHEET.png, CHARACTER_BIBLE.md and MODEL_STRATEGY.md. Inspect Git history and source files, run git lfs pull, verify hashes, open the current Blender asset and reproduce its latest render. Reconcile the checkpoint with the remote ref before making a change.
+Start with HANDOFF.md, CHECKPOINT.json, PROJECT_MOTE.md, the original references/original/M2-Rebirth.jpg, CHARACTER_BIBLE.md and MODEL_STRATEGY.md. Inspect Git history and source files, run git lfs pull, verify hashes, open the current Blender asset and reproduce its latest render. Reconcile the checkpoint with the remote ref before making a change.
 
 Only the base M2 Explorer is in production. Start fresh from the approved sheet. The historical Three.js anatomy, procedural stand-in and MOTE A/B/C are rejected. Preserve historical code as independent engineering evidence. Keep original sheet bytes intact. Track editable native sources separately from exports. Compare actual neutral renders with matching views after every meaningful revision. Record location, cause, proposed correction and observed outcome of each discrepancy.
 

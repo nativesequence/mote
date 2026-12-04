@@ -1,2 +1,3 @@
-# EXPERIMENTS
-Blender 4.3.2 detected a CPU Cycles backend. Reviewed the sheet visually; its hero and base turnaround share the short ochre flap. Match that arrangement before creating the Night Surveyor mantle.
+# Experiments
+
+The inherited repo sheet differs from the uploaded master. Comparing the two shows a revised hood framing the entire face, a central round clasp and a long flared violet garment. All rebirth crops now reference the actual uploaded JPEG. Earlier front measurements are superseded.
