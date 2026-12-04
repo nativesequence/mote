@@ -4,27 +4,29 @@
   "phase": 1,
   "milestone": "Facial and anatomical reconstruction",
   "active_branch": "rebirth/m2-the-explorer",
-  "latest_synchronized_commit": "8ebae8102fc5ff7eaf45167835e88b2866f40d18",
+  "latest_synchronized_commit": "73bba384a0809bd1c4e9bb712d11d45105e13533",
   "verification_scope": "Last verified remote commit before writing this record. Resolve current remote branch head with git ls-remote.",
-  "last_completed_task": "Saved the first editable anatomical study, four neutral views and a direct front comparison",
-  "current_unfinished_task": "Re-seat the eyeballs, correct speckled corneas and shorten the lower face",
-  "canonical_source_asset_version": "001",
+  "last_completed_task": "Saved revised optics, cheek integration, four neutral views and three reference comparisons",
+  "current_unfinished_task": "Rebuild the mouth surround and nose bridge, then test the hero smile and body proportions",
+  "canonical_source_asset_version": "002",
   "required_asset_locations": [
     "references/original/M2-Rebirth.jpg",
-    "assets/mote/source/M2-anatomy-001.blend"
+    "assets/mote/source/M2-anatomy-002.blend"
   ],
   "latest_render_locations": [
-    "assets/mote/renders/001-face-body.png",
-    "assets/mote/renders/001-face-front.png",
-    "assets/mote/renders/001-face-q.png",
-    "assets/mote/renders/001-face-side.png"
+    "assets/mote/renders/002-face-body.png",
+    "assets/mote/renders/002-face-front.png",
+    "assets/mote/renders/002-face-q.png",
+    "assets/mote/renders/002-face-side.png"
   ],
   "comparison_locations": [
-    "assets/mote/comparisons/001-front.png"
+    "assets/mote/comparisons/002-body.png",
+    "assets/mote/comparisons/002-front.png",
+    "assets/mote/comparisons/002-side.png"
   ],
   "known_blockers": [
     "Static likeness requires further sculpting and reference-matched review"
   ],
   "astra_exit_checkpoint": false,
-  "recommended_next_action": "Re-seat the eyeballs, correct speckled corneas and shorten the lower face"
+  "recommended_next_action": "Rebuild the mouth surround and nose bridge, then test the hero smile and body proportions"
 }

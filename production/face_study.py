@@ -11,12 +11,12 @@ scene = bpy.context.scene
 bpy.context.preferences.filepaths.save_version = 0
 scene.render.engine = "CYCLES"
 scene.cycles.device = "CPU"
-scene.cycles.samples = 32
+scene.cycles.samples = 64
 scene.cycles.use_denoising = False
 scene.world = bpy.data.worlds.new("Neutral photographic studio")
 scene.world.use_nodes = True
 scene.world.node_tree.nodes["Background"].inputs[0].default_value = (.4,.43,.5,1)
-scene.world.node_tree.nodes["Background"].inputs[1].default_value = .45
+scene.world.node_tree.nodes["Background"].inputs[1].default_value = .28
 
 def material(name, color, roughness=.45, metallic=0):
     mat = bpy.data.materials.new(name)
@@ -88,8 +88,8 @@ bump.inputs["Strength"].default_value = .13
 bump.inputs["Distance"].default_value = .0016
 skin.node_tree.links.new(pore.outputs["Fac"],bump.inputs["Height"])
 skin.node_tree.links.new(bump.outputs["Normal"],bs.inputs["Normal"])
-limb = material("Warm ivory | body study",(.88,.61,.43))
-lash = material("Warm umber upper lid",(.039,.016,.017),.52)
+limb = material("Warm ivory | body study",(.86,.53,.36))
+lash = material("Warm umber upper lid",(.023,.007,.014),.52)
 brow = material("Velvet eyebrow",(.19,.085,.053),.68)
 mouth = material("Inner mouth",(.11,.021,.021))
 sclera = material("Warm opaline sclera",(.94,.865,.83),.25)
@@ -109,17 +109,19 @@ def cranium(u,v):
     r = max(0,cos(v))**.81
     x = .72*r*sin(u)*(1-.045*h)
     z = .62*h
+    if h<0:
+        z += .112*h*h
     front = max(0,cos(u))
     y = -.54*r*cos(u)
     def relief(cx,cz,sx,sz):
         return exp(-((abs(x)-cx)/sx)**2-((z-cz)/sz)**2)
-    y -= front*(.112*relief(.40,-.14,.251,.171)+.077*relief(0,-.23,.31,.14)
-                +.096*relief(0,.038,.104,.20)+.116*relief(0,-.048,.094,.066)
+    y -= front*(.075*relief(.40,-.14,.27,.20)+.077*relief(0,-.23,.31,.14)
+                +.050*relief(0,.038,.104,.20)+.082*relief(0,-.040,.103,.077)
                 +.035*relief(.074,-.063,.043,.035)+.037*relief(.28,.26,.20,.072))
     return Vector((x,y,z))
 
 U,V = 96,64
-patches = [(36,46,30,44,-1),(50,60,30,44,1),(42,54,20,29,0)]
+patches = [(34,47,28,44,-1),(49,62,28,44,1),(42,54,19,27,0)]
 pts,faces,indices = [],[],{}
 def put(p):
     pts.append(Vector(p))
@@ -143,8 +145,8 @@ def strip(outer,inner):
         m = (n+1)%len(outer)
         faces.append((outer[n],outer[m],inner[m],inner[n]))
 
-ex,ey,ez = .292,-.443,.103
-rx,ry,rz = .202,.153,.176
+ex,ey,ez = .285,-.405,.096
+rx,ry,rz = .210,.151,.179
 for a,b,c,d,side in patches:
     bounds = ([(i,c) for i in range(a,b)] + [(b,j) for j in range(c,d)]
               + [(i,d) for i in range(b,a,-1)] + [(a,j) for j in range(d,c,-1)])
@@ -155,13 +157,13 @@ for a,b,c,d,side in patches:
     for ang in angles:
         C,S = cos(ang),sin(ang)
         if side:
-            dx = .185*C
-            dz = (.146 if S>0 else .112)*S - .017*C*side
+            dx = .188*C
+            dz = (.147 if S>0 else .089)*S - .021*C*side
             depth = ey-ry*sqrt(max(.001,1-(dx/rx)**2-(dz/rz)**2))
             target.append(Vector((side*ex+dx,depth-.002,ez+dz)))
         else:
             x = .154*C
-            z = -.198+.032*C*C+(.004 if S>0 else .013)*S
+            z = -.162+.028*C*C+(.002 if S>0 else .008)*S
             v = math.asin(z/.62)
             u = math.asin(x/(.72*cos(v)**.81*(1-.045*sin(v))))
             target.append(cranium(u,v))
@@ -175,7 +177,7 @@ for a,b,c,d,side in patches:
                 depth = 1-dx*dx-dz*dz
                 if depth>0:
                     loc.y = min(loc.y,ey-ry*sqrt(depth)-.002)
-            loc.y -= (.024 if side else .015)*sin(t*pi)
+            loc.y -= (.011 if side else .006)*sin(t*pi)
             row.append(put(loc))
         strip(prev,row)
         prev = row
@@ -193,7 +195,7 @@ complexion = head.data.color_attributes.new(name="Complexion",type="FLOAT_COLOR"
 for i,(x,y,z) in enumerate(pts):
     blush = exp(-((abs(x)-.41)/.19)**2-((z+.090)/.10)**2)*max(0,min(1,-y*2))
     nose = exp(-(x/.11)**2-((z+.047)/.069)**2)*max(0,-y)
-    complexion.data[i].color = (.88+.04*blush,.625-.255*blush-.10*nose,.477-.177*blush-.09*nose,1)
+    complexion.data[i].color = (.89+.06*blush,.541-.285*blush-.11*nose,.356-.144*blush-.08*nose,1)
 
 def globe(name, center, scale, mat):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=64,ring_count=36,location=center)
@@ -207,32 +209,52 @@ def globe(name, center, scale, mat):
 
 for side in (-1,1):
     center = Vector((side*ex,ey,ez))
-    globe("Ocular globe "+str(side),center,(rx,ry,rz),sclera)
-    # Dome and recessed pigment share a local optical axis with a gentle upward gaze.
-    direction = Vector((.07-side*.045,-1,.17)).normalized()
+    direction = Vector((.29-side*.07,-1,.245)).normalized()
     east = Vector((1,0,0))
     east = (east-direction*east.dot(direction)).normalized()
     north = direction.cross(east)
-    def iris_point(radius,theta,offset):
-        normal = direction*sqrt(1-radius**2)+(east*cos(theta)+north*sin(theta))*radius
+    def optical_point(angle,theta,offset=0):
+        normal = direction*cos(angle)+(east*cos(theta)+north*sin(theta))*sin(angle)
         return center + Vector((rx*normal.x,ry*normal.y,rz*normal.z)) + direction*offset
 
-    n = 112
-    rings = [(.007,.003),(.29,.0025),(.36,.0035),(.39,.0045),(.47,.004),(.54,.003),(.585,.002),(.615,.001),(.63,.0008)]
-    ip = [iris_point(r,2*pi*i/n,h) for r,h in rings for i in range(n)]
-    quads = [(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(len(rings)-1) for i in range(n)]
-    lens = mesh("Iris diaphragm "+str(side),ip,quads,iris)
-    paint = lens.data.color_attributes.new(name="Stroma",type="FLOAT_COLOR",domain="POINT")
-    for j,(r,h) in enumerate(rings):
+    # One pigment surface, with a recessed pupil and radial iris relief.
+    # Its polygons never cross the sclera or transparent anterior surface.
+    n = 96
+    meridians = [.0005,.14,.29,.385,.408,.45,.51,.56,.61,.65,.681,.70]
+    meridians += [.73+i*(pi-.731)/38 for i in range(39)]
+    ip = []
+    for angle in meridians:
+        recess = -.004*(1-min(1,angle/.70))**2
+        ip.extend(optical_point(angle,2*pi*i/n,recess) for i in range(n))
+    quads = [(j*n+i,(j+1)*n+i,(j+1)*n+(i+1)%n,j*n+(i+1)%n) for j in range(len(meridians)-1) for i in range(n)]
+    globe_mesh = mesh("Ocular globe | pigment and sclera "+str(side),ip,quads,iris)
+    globe_mesh.data.materials.append(sclera)
+    for face in globe_mesh.data.polygons:
+        if meridians[face.index//n]>=.70:
+            face.material_index=1
+    paint = globe_mesh.data.color_attributes.new(name="Stroma",type="FLOAT_COLOR",domain="POINT")
+    for j,r in enumerate(meridians):
         for i in range(n):
             angle=2*pi*i/n
-            fiber=.60+.21*sin(61*angle+4*r)+.13*cos(37*angle-3*r)
-            glow=exp(-((r-.50)/.102)**2)*fiber
+            fiber=.71+.14*sin(39*angle+3*r)+.09*cos(26*angle-3*r)
+            glow=exp(-((r-.55)/.115)**2)*fiber
             amber=(1-sin(angle))/2
-            paint.data[j*n+i].color=(.012+glow*(.18+.38*amber),.003+glow*(.027+.09*amber),.012+glow*(.18-.14*amber),1)
-    globe("Pupil "+str(side),iris_point(0,0,.001),(.002,.002,.002),pupil)
-    domerings = [[iris_point(r,2*pi*i/n,.002+.010*(1-(r/.646)**2)) for i in range(n)] for r in (.002,.14,.28,.42,.54,.646)]
-    loft("Corneal cap "+str(side),domerings,cornea,0)
+            paint.data[j*n+i].color=(.005+glow*(.14+.31*amber),.0015+glow*(.011+.075*amber),.006+glow*(.26-.19*amber),1)
+    # Optical cap uses a transmitted straight ray plus dielectric reflection.
+    # This thin-interface model avoids intersecting a flat back cap with the iris.
+    cn = cornea.node_tree.nodes
+    if not cn.get("Tear film Fresnel"):
+        fresnel = cn.new("ShaderNodeFresnel")
+        fresnel.name="Tear film Fresnel"
+        fresnel.inputs["IOR"].default_value=1.376
+        mix = cn.new("ShaderNodeMixShader")
+        reflection=cn.new("ShaderNodeBsdfGlossy")
+        reflection.inputs["Roughness"].default_value=.042
+        for source,dest in [(fresnel.outputs[0],mix.inputs[0]),(cn.new("ShaderNodeBsdfTransparent").outputs[0],mix.inputs[1]),(reflection.outputs[0],mix.inputs[2]),(mix.outputs[0],cn["Material Output"].inputs["Surface"])]:
+            cornea.node_tree.links.new(source,dest)
+    rings = [.0005,.14,.29,.45,.57,.70,.78]
+    cp = [optical_point(r,2*pi*i/n,.0015+.013*(1-(r/.78)**2)) for r in rings for i in range(n)]
+    mesh("Corneal tear interface "+str(side),cp,quads[:(len(rings)-1)*n],cornea)
     browpoints = [cranium(side*u,v)+Vector((0,-.008,0)) for u,v in [(.23,.463),(.34,.501),(.47,.51),(.595,.467),(.696,.416)]]
     stroke("Soft brow "+str(side),browpoints,brow,.024,[.20,.75,1,.69,.12])
     # Small paired nostril accents follow the cap of the modeled nose.
@@ -267,6 +289,9 @@ bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-1.991))
 bpy.context.object.name="Studio sweep"
 bpy.context.object.data.materials.append(ground)
 
+sweep_section=[(-4,-2.0),(1,-2.0),(2,-2.0),(2.8,-1.92),(3.35,-1.6),(3.8,-1),(4,-.25),(4,4)]
+mesh("Infinity cove",[(x,y,z) for y,z in sweep_section for x in (-20,20)],
+     [(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(sweep_section)-1)],ground,2)
 def camera(name,location,target,scale):
     data=bpy.data.cameras.new(name)
     data.type="ORTHO"
@@ -279,8 +304,8 @@ def camera(name,location,target,scale):
 
 camera("Front anatomy",(0,-6,-.54),(0,0,-.66),2.95)
 camera("Side anatomy",(6,-.008,-.54),(0,0,-.66),2.95)
-camera("Face front",(0,-5,.09),(0,0,-.005),1.85)
-camera("Face three-quarter",(2.05,-4.6,.30),(0,0,-.005),1.85)
+camera("Face front",(-.47,-5,.10),(0,0,-.005),1.85)
+camera("Face three-quarter",(-2.05,-4.6,.30),(0,0,-.005),1.85)
 scene.camera=bpy.data.objects["Face three-quarter"]
 scene.render.resolution_percentage=100
 scene.render.resolution_x=scene.render.resolution_y=512
@@ -293,4 +318,4 @@ bpy.context.view_layer.objects.active = head
 for area_ui in bpy.context.screen.areas:
     if area_ui.type=="VIEW_3D":
         area_ui.spaces.active.region_3d.view_perspective="CAMERA"
-bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"assets/mote/source/M2-anatomy-001.blend"),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"assets/mote/source/M2-anatomy-002.blend"),compress=True)
