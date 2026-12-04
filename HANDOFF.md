@@ -1,5 +1,9 @@
-# Resume Project MOTE
+# Resume M2 — The Explorer
 
-M2 is the approved cosmic explorer of Things Unimagined. Read the contract, checkpoint, creative mandate, art direction and character bible. Open the original sheet at references/original/M2-Rebirth.jpg. Phase 0 verified the original and extracted detail and proportion guides. Phase 1 begins with the eye/cheek/mouth construction. No editable rebirth master, render, runtime export or preview yet.
+Things Unimagined's M2 has a gold-edged violet hood and split embroidered cloak around a warm ivory face and luminous torso. The locked attachment is `references/original/M2-Rebirth.jpg`. The older PNG on main shows a different costume.
 
-Current branch rebirth/m2-the-explorer. Archive archive/pre-rebirth-d62af84. Last independently verified base d62af847c540a6fa81bd2dd24eb5f25e5376e729. Fetch origin and compare HEAD with origin/rebirth/m2-the-explorer. Pull LFS contents. See ASSET_PIPELINE.md for commands. For the historical viewer only, npm ci and npm run dev. Use Blender for the current work. The Astra exit checkpoint remains open.
+Phase 1, anatomical study 001. Saved the first editable anatomical study, four neutral views and a direct front comparison. Current authored file is `assets/mote/source/M2-anatomy-001.blend`. Re-seat the eyeballs, correct speckled corneas and shorten the lower face. See VALIDATION.md for visible defects. The source and camera lights are packed inside the scene. There is no approved master, runtime export or deployed rebirth viewer. The Astra exit checkpoint remains open.
+
+Use git clone --branch rebirth/m2-the-explorer https://github.com/nativesequence/mote.git and git lfs pull. Verify the files with sha256sum -c production/assets.sha256. The archival branch is archive/pre-rebirth-d62af84. The verified remote commit before this record was 8ebae8102fc5ff7eaf45167835e88b2866f40d18. Resolve the branch tip with git ls-remote origin refs/heads/rebirth/m2-the-explorer and compare with git rev-parse HEAD. The record cannot embed its own commit hash.
+
+Open with blender assets/mote/source/M2-anatomy-001.blend. To render the latest face use the command in ASSET_PIPELINE.md with revision 001. Compare the outputs listed in CHECKPOINT.json against the front crop and hero. Offline rendering is the rebirth entry point. For the historical application, run npm ci then npm run dev. Continue this study across model changes.

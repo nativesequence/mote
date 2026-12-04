@@ -10,3 +10,7 @@ The user designates MOTE as original Things Unimagined IP. No third-party redist
 | references/detail-studies/*.png | Unaltered pixel crops. All rectangles and names are in production/references.py. |
 | references/proportion-guides/front-landmarks.png | Measured front-study landmarks, derived by the same script. |
 | src/, scripts/, package-lock.json | Historical browser infrastructure, Three.js and Vite dependencies pinned in lockfile. Rejected stand-in is historical only. |
+| assets/mote/source/M2-anatomy-*.blend | Versioned editable Blender studies, Git LFS, original project geometry generated with production/face_study.py at the respective Git revision. |
+| assets/mote/renders/*.png | Offline Cycles evidence saved directly from the numbered source. Camera names and reproduction commands in ASSET_PIPELINE.md. |
+| assets/mote/comparisons/*.png | Contact sheets of locked crop and actual render via production/compare.py. |
+| production/assets.sha256 | Exact per-file integrity ledger for all rebirth art, native sources and outputs. |
