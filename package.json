@@ -1,0 +1,19 @@
+{
+  "name": "project-mote",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Project MOTE — The Impossible Organism (MOTE B: The Living Universe) for Things Unimagined",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 4180",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4180",
+    "verify": "node scripts/verify-visual.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

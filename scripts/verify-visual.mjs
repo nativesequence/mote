@@ -1,0 +1,237 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, '..');
+const distDir = path.join(rootDir, 'dist');
+const outDir = path.join(rootDir, '.verification');
+fs.mkdirSync(outDir, { recursive: true });
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json',
+};
+
+function startStaticServer() {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      const cleanUrl = (req.url || '/').split('?')[0];
+      let filePath = path.join(distDir, cleanUrl === '/' ? 'index.html' : cleanUrl);
+      if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+        filePath = path.join(distDir, 'index.html');
+      }
+      const ext = path.extname(filePath);
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+      fs.createReadStream(filePath).pipe(res);
+    });
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      resolve({ server, url: `http://127.0.0.1:${port}` });
+    });
+  });
+}
+
+function findChrome() {
+  const candidates = [
+    process.env.CHROME_PATH,
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+  ].filter(Boolean);
+  for (const c of candidates) {
+    if (fs.existsSync(c)) return c;
+  }
+  throw new Error('No Chrome/Chromium binary found for visual verification.');
+}
+
+async function waitForPort(port, timeoutMs = 10000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const res = await fetch(`http://127.0.0.1:${port}/json/list`);
+      if (res.ok) {
+        const pages = await res.json();
+        const page = pages.find((p) => p.type === 'page' && p.webSocketDebuggerUrl);
+        if (page) return page.webSocketDebuggerUrl;
+      }
+    } catch {
+      // retry
+    }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  throw new Error('Timed out waiting for Chrome CDP endpoint');
+}
+
+class CDPClient {
+  constructor(wsUrl) {
+    this.ws = new WebSocket(wsUrl);
+    this.nextId = 1;
+    this.pending = new Map();
+    this.listeners = new Map();
+    this.ready = new Promise((resolve, reject) => {
+      this.ws.addEventListener('open', resolve);
+      this.ws.addEventListener('error', reject);
+    });
+    this.ws.addEventListener('message', (event) => {
+      const msg = JSON.parse(event.data);
+      if (msg.id && this.pending.has(msg.id)) {
+        const { resolve, reject } = this.pending.get(msg.id);
+        this.pending.delete(msg.id);
+        if (msg.error) reject(new Error(msg.error.message));
+        else resolve(msg.result);
+      } else if (msg.method && this.listeners.has(msg.method)) {
+        for (const fn of this.listeners.get(msg.method)) fn(msg.params);
+      }
+    });
+  }
+
+  on(method, fn) {
+    if (!this.listeners.has(method)) this.listeners.set(method, []);
+    this.listeners.get(method).push(fn);
+  }
+
+  send(method, params = {}) {
+    const id = this.nextId++;
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+
+  async eval(expression) {
+    const res = await this.send('Runtime.evaluate', {
+      expression,
+      returnByValue: true,
+      awaitPromise: true,
+    });
+    if (res.exceptionDetails) {
+      throw new Error(`Page eval error: ${res.exceptionDetails.text}`);
+    }
+    return res.result?.value;
+  }
+
+  async screenshot(outFile) {
+    const { data } = await this.send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(outFile, Buffer.from(data, 'base64'));
+  }
+
+  close() {
+    this.ws.close();
+  }
+}
+
+async function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+async function run() {
+  if (!fs.existsSync(path.join(distDir, 'index.html'))) {
+    throw new Error('dist/index.html missing. Run `npm run build` first.');
+  }
+
+  const { server, url } = await startStaticServer();
+  const cdpPort = 9222 + Math.floor(Math.random() * 500);
+  const chromeBin = findChrome();
+
+  const chrome = spawn(
+    chromeBin,
+    [
+      '--headless=new',
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-dev-shm-usage',
+      '--use-gl=angle',
+      '--use-angle=swiftshader',
+      '--enable-webgl',
+      '--ignore-gpu-blocklist',
+      '--window-size=1100,1100',
+      `--remote-debugging-port=${cdpPort}`,
+      'about:blank',
+    ],
+    { stdio: 'ignore' }
+  );
+
+  const consoleErrors = [];
+  let cdp;
+
+  try {
+    const wsUrl = await waitForPort(cdpPort);
+    cdp = new CDPClient(wsUrl);
+    await cdp.ready;
+
+    await cdp.send('Page.enable');
+    await cdp.send('Runtime.enable');
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 1080,
+      height: 1080,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+
+    cdp.on('Runtime.consoleAPICalled', (p) => {
+      if (p.type === 'error') {
+        consoleErrors.push(p.args.map((a) => a.value || a.description).join(' '));
+      }
+    });
+    cdp.on('Runtime.exceptionThrown', (p) => {
+      consoleErrors.push(p.exceptionDetails?.exception?.description || p.exceptionDetails?.text || 'Unknown exception');
+    });
+
+    await cdp.send('Page.navigate', { url: `${url}/?freeze=1&debug=1` });
+    await sleep(2200);
+
+    const stats = await cdp.eval('window.__projectMote && window.__projectMote.getStats()');
+    console.log('Render stats:', JSON.stringify(stats));
+
+    // 1. Canonical Portrait in Atelier lighting (for side-by-side MOTE.png comparison)
+    await cdp.screenshot(path.join(outDir, '01-hero-atelier.png'));
+
+    // 2. Close-up of Face, Glowing Crescent Eyes & Hood Spiral Galaxy
+    await cdp.eval('window.__projectMote.snapCamera("cosmos")');
+    await sleep(450);
+    await cdp.screenshot(path.join(outDir, '02-hood-galaxy.png'));
+
+    // 3. Close-up of Belly Solar Core & Orrery Rings
+    await cdp.eval('window.__projectMote.snapCamera("orrery")');
+    await sleep(450);
+    await cdp.screenshot(path.join(outDir, '03-belly-orrery.png'));
+
+    // 4. 3/4 Rear Cloak & Halo view
+    await cdp.eval('window.__projectMote.snapCamera("cloak")');
+    await sleep(450);
+    await cdp.screenshot(path.join(outDir, '04-cloak-rear.png'));
+
+    // 5. Nocturne Observatory + Resonant mood
+    await cdp.eval('window.__projectMote.snapCamera("hero"); window.__projectMote.setEnvironment("nocturne"); window.__projectMote.setMood("resonant");');
+    await sleep(600);
+    await cdp.screenshot(path.join(outDir, '05-nocturne-resonant.png'));
+
+    // 6. Bone Gallery + Curious wide-eyed mood
+    await cdp.eval('window.__projectMote.setEnvironment("gallery"); window.__projectMote.setMood("curious");');
+    await sleep(600);
+    await cdp.screenshot(path.join(outDir, '06-gallery-curious.png'));
+
+    if (consoleErrors.length > 0) {
+      console.error('Console/runtime errors detected:', consoleErrors);
+      process.exitCode = 1;
+    } else {
+      console.log('Visual verification complete: 0 console errors, 6 screenshots written to .verification/');
+    }
+  } finally {
+    if (cdp) cdp.close();
+    chrome.kill('SIGKILL');
+    server.close();
+  }
+}
+
+run().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
