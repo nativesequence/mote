@@ -30,7 +30,7 @@ export function buildFacePatchGeometry() {
       const sinAz = Math.sin(az);
       const cosAz = Math.cos(az);
 
-      const r = 0.36;
+      const r = 0.35;
       v.set(r * cosEl * sinAz, r * sinEl, r * cosEl * cosAz);
       shapeInnerHeadVertex(v);
 

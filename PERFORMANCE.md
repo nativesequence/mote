@@ -2,12 +2,12 @@
 
 ## Performance Targets
 
-| Metric | Target Budget (Desktop High) | Target Budget (Mobile Balanced) | Measured (V2/V3 High Tier) |
+| Metric | Target Budget (Desktop High) | Target Budget (Mobile Balanced) | Measured (V5 High Tier) |
 | --- | --- | --- | --- |
 | Frame rate | 60 fps | 60 fps (30 fps floor on low-end) | 60 fps target (live GPU); deterministic single-frame verification in SwiftShader |
-| Draw calls / frame (incl. post-FX) | <= 120 | <= 90 | **51–86 calls** (portrait: 86, close-up: 51–53) |
-| Rendered triangles | <= 140k | <= 100k | **~96k–104k tris** (dual-pass translucent glass + sculpted body) |
-| App JS bundle (gzipped) | <= 50 kB (excl. Three.js) | <= 50 kB | **~31 kB gzipped** (`index.js`), Three.js chunk ~140 kB gzipped |
+| Draw calls / frame (incl. post-FX) | <= 120 | <= 90 | **62–86 calls** (portrait: 86, close-up: 62) |
+| Rendered triangles | <= 140k | <= 100k | **~128.6k tris** (dual-pass 10-lobe scalloped organza cloak + sculpted hood & body) |
+| App JS bundle (gzipped) | <= 50 kB (excl. Three.js) | <= 50 kB | **32.84 kB gzipped** (`index.js`), Three.js chunk 139.34 kB gzipped |
 | External textures / HDRIs / audio | 0 network assets | 0 network assets | **0** (100% procedural PMREM, sprites, shaders, Web Audio) |
 | Console / shader errors | 0 | 0 | **0** verified in real headless Chrome |
 

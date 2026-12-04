@@ -20,7 +20,7 @@ import { BehaviorEngine } from './BehaviorEngine.js';
 
 /**
  * MoteOrganism — Complete living 3D assembly of Project MOTE (MOTE B: The Living Universe)
- * faithfully sculpted and shaded to match docs/reference/MOTE.png ("A 2").
+ * sculpted and optically layered to faithfully match docs/reference/MOTE.png ("A 2").
  */
 export class MoteOrganism {
   constructor() {
@@ -30,75 +30,77 @@ export class MoteOrganism {
     this.behavior = new BehaviorEngine();
     this.hitTargets = [];
 
-    this._coreWorldPos = new THREE.Vector3(0.02, 0.85, 0.25);
+    this._coreWorldPos = new THREE.Vector3(0.05, 0.82, 0.28);
     this._setupMaterials();
     this._assembleHierarchy();
   }
 
   _setupMaterials() {
-    this.innerHeadMat = createInnerUniverseMaterial({ isHead: true, starDensity: 1.15 });
-    this.innerBodyMat = createInnerUniverseMaterial({ isHead: false, starDensity: 1.05 });
+    this.innerHeadMat = createInnerUniverseMaterial({ isHead: true, starDensity: 1.28 });
+    this.innerBodyMat = createInnerUniverseMaterial({ isHead: false, starDensity: 1.24 });
 
-    // Crystal-clear blown-glass torso/thigh/sleeve shell (ultra-low center alpha so belly orrery & stars gleam!)
+    // Ultra-clear blown-glass torso & plump thigh outer Fresnel skin (never muddies the dark cosmic core!)
     this.shellGlassBackMat = createIridescentGlassMaterial({
       side: THREE.BackSide,
       isBackPass: true,
-      baseOpacity: 0.03,
-      rimBoost: 0.85,
-      iridescence: 0.88,
-      waveAmp: 0.006,
-      breeze: 0.004,
+      baseOpacity: 0.012,
+      rimBoost: 0.86,
+      iridescence: 0.90,
+      waveAmp: 0.003,
+      breeze: 0.002,
+      specScale: 0.22,
     });
     this.shellGlassFrontMat = createIridescentGlassMaterial({
       side: THREE.FrontSide,
       isBackPass: false,
-      baseOpacity: 0.035,
+      baseOpacity: 0.014,
       rimBoost: 1.05,
-      iridescence: 0.90,
-      waveAmp: 0.006,
-      breeze: 0.004,
+      iridescence: 0.92,
+      waveAmp: 0.003,
+      breeze: 0.002,
+      specScale: 0.22,
     });
 
-    // Iconic translucent rose-champagne opalescent glass hood
+    // Liquid blown-glass fairy hood (rich rose-quartz / champagne / cyan edge caustics, crystal clear center!)
     this.hoodGlassBackMat = createIridescentGlassMaterial({
       side: THREE.BackSide,
       isBackPass: true,
-      baseOpacity: 0.045,
-      rimBoost: 1.05,
-      iridescence: 0.94,
-      waveAmp: 0.010,
-      breeze: 0.008,
+      baseOpacity: 0.048,
+      rimBoost: 1.08,
+      iridescence: 0.96,
+      waveAmp: 0.007,
+      breeze: 0.006,
     });
     this.hoodGlassFrontMat = createIridescentGlassMaterial({
       side: THREE.FrontSide,
       isBackPass: false,
-      baseOpacity: 0.042,
-      rimBoost: 1.25,
-      iridescence: 0.96,
-      waveAmp: 0.010,
-      breeze: 0.008,
+      baseOpacity: 0.044,
+      rimBoost: 1.28,
+      iridescence: 0.98,
+      waveAmp: 0.007,
+      breeze: 0.006,
     });
 
-    // Billowing scalloped translucent gossamer cloak & floating shoulder veil
+    // Voluminous 10-lobe fluted organza cloak, S-wing shawl & glowing bell sleeves
     this.cloakGlassBackMat = createIridescentGlassMaterial({
       side: THREE.BackSide,
       isBackPass: true,
-      baseOpacity: 0.065,
-      rimBoost: 1.0,
-      iridescence: 0.92,
-      waveAmp: 0.026,
-      waveSpeed: 1.18,
-      breeze: 0.024,
+      baseOpacity: 0.105,
+      rimBoost: 1.06,
+      iridescence: 0.96,
+      waveAmp: 0.020,
+      waveSpeed: 1.10,
+      breeze: 0.018,
     });
     this.cloakGlassFrontMat = createIridescentGlassMaterial({
       side: THREE.FrontSide,
       isBackPass: false,
-      baseOpacity: 0.068,
-      rimBoost: 1.22,
-      iridescence: 0.95,
-      waveAmp: 0.026,
-      waveSpeed: 1.18,
-      breeze: 0.024,
+      baseOpacity: 0.098,
+      rimBoost: 1.24,
+      iridescence: 0.98,
+      waveAmp: 0.020,
+      waveSpeed: 1.10,
+      breeze: 0.018,
     });
 
     this.glassMaterials = [
@@ -117,21 +119,24 @@ export class MoteOrganism {
     this.rig = new THREE.Group();
     this.root.add(this.rig);
 
-    // 1. Sculpted Cosmic Body + Blown-Glass Chamber Shell + Feet + Welcoming Arms
+    // 1. Sculpted Cosmic Crystal Body, Plump Thighs, Glowing Bell Sleeves, Hands & Feet
     this.body = buildBodyParts({
       innerBodyMat: this.innerBodyMat,
       glassShellFrontMat: this.shellGlassFrontMat,
       glassShellBackMat: this.shellGlassBackMat,
+      cloakFrontMat: this.cloakGlassFrontMat,
+      cloakBackMat: this.cloakGlassBackMat,
     });
     this.rig.add(this.body.root);
     this.hitTargets.push(this.body.torsoMesh);
 
-    // 2. Belly Solar Core & Intersecting Golden Orrery Rings
+    // 2. Belly Solar Core & Intersecting Golden Orrery Rings (unobstructed in front crystal belly chamber!)
     this.bellyOrrery = buildBellyOrreryCore();
-    this.bellyOrrery.group.position.set(0.02, 0.84, 0.268);
+    this.bellyOrrery.group.position.set(0.05, 0.82, 0.285);
+    this.bellyOrrery.group.rotation.y = 0.18;
     this.rig.add(this.bellyOrrery.group);
 
-    // 3. Flowing Scalloped Translucent Cloak & Behind-Arm Shoulder Veil
+    // 3. Voluminous 10-Lobe Scalloped Organza Cloak & S-Wing Shoulder Veil
     const cloakGeo = buildCloakGeometry();
     this.cloak = createDualPassGlass(cloakGeo, {
       backMaterial: this.cloakGlassBackMat,
@@ -150,33 +155,34 @@ export class MoteOrganism {
     });
     this.rig.add(this.shoulderVeil.group);
 
-    // 4. Head Pivot at neck (y = 1.36)
+    // 4. Head Pivot at delicate short neck (y = 1.32)
     this.headPivot = new THREE.Group();
-    this.headPivot.position.set(0.0, 1.36, 0.01);
+    this.headPivot.position.set(0.0, 1.32, 0.02);
     this.rig.add(this.headPivot);
 
-    // 4a. Inner Cosmic Head
+    // 4a. Inner Cosmic Crystal Head
     const innerHeadGeo = buildInnerHeadGeometry();
     this.innerHeadMesh = new THREE.Mesh(innerHeadGeo, this.innerHeadMat);
-    this.innerHeadMesh.position.set(0.04, 0.35, 0.03);
+    this.innerHeadMesh.position.set(0.05, 0.34, 0.04);
     this.innerHeadMesh.renderOrder = 5;
     this.headPivot.add(this.innerHeadMesh);
     this.hitTargets.push(this.innerHeadMesh);
 
-    // 4b. Expressive SDF Glowing Crescent Eyes & Cat-Smile hugged onto the curved face
+    // 4b. Expressive SDF Glowing Crescent Eyes & Cat-Smile hugged onto the curved cosmic face
     const facePatchGeo = buildFacePatchGeometry();
     this.faceMesh = new THREE.Mesh(facePatchGeo, this.eyeGlowMat);
     this.faceMesh.position.copy(this.innerHeadMesh.position);
     this.faceMesh.renderOrder = 12;
     this.headPivot.add(this.faceMesh);
 
-    // 4c. Hood Spiral Galaxy tucked inside the upper-left translucent glass dome (MOTE.png signature!)
+    // 4c. Hood Spiral Galaxy tucked steeply inside the wide left hood pocket (exact MOTE.png angled oval!)
     this.hoodGalaxy = buildHoodSpiralGalaxy();
-    this.hoodGalaxy.group.position.set(-0.31, 0.54, 0.22);
-    this.hoodGalaxy.group.rotation.set(-0.32, -0.50, 0.28);
+    this.hoodGalaxy.group.position.set(-0.30, 0.50, 0.24);
+    this.hoodGalaxy.group.rotation.set(-0.46, -0.62, 0.40);
+    this.hoodGalaxy.group.scale.set(0.98, 0.66, 1.0);
     this.headPivot.add(this.hoodGalaxy.group);
 
-    // 4d. Iconic Fairy-Cowl Translucent Glass Hood
+    // 4d. Iconic Seamless Fairy-Cowl Translucent Glass Hood
     const hoodGeo = buildHoodGeometry();
     this.hood = createDualPassGlass(hoodGeo, {
       backMaterial: this.hoodGlassBackMat,
@@ -187,10 +193,10 @@ export class MoteOrganism {
     this.headPivot.add(this.hood.group);
     this.hitTargets.push(this.hood.frontMesh);
 
-    // 4e. Halo Orbital Ring System & Glowing Amber Moons curving openly around the hood crown (MOTE.png!)
+    // 4e. Halo Orbital Ring System curving gracefully BEHIND & AROUND the snug glass hood crown
     this.haloOrbit = buildHaloOrbitSystem();
-    this.haloOrbit.group.position.set(-0.04, 0.72, -0.02);
-    this.haloOrbit.group.rotation.set(0.44, -0.08, 0.34);
+    this.haloOrbit.group.position.set(-0.04, 0.68, -0.14);
+    this.haloOrbit.group.rotation.set(0.28, 0.14, 0.34);
     this.headPivot.add(this.haloOrbit.group);
 
     // 5. Ambient Starlight Motes & Joy Burst Particles
@@ -201,6 +207,9 @@ export class MoteOrganism {
   setBackdropDarkness(darkAmount) {
     for (const mat of this.glassMaterials) {
       mat.uniforms.uDarkMode.value = darkAmount;
+    }
+    if (this.body?.skinMaterial?.uniforms?.uDarkMode) {
+      this.body.skinMaterial.uniforms.uDarkMode.value = darkAmount;
     }
   }
 
@@ -213,15 +222,17 @@ export class MoteOrganism {
 
     this.rig.position.y = pose.floatY;
     this.rig.rotation.z = pose.bodySwayZ;
-    this.rig.rotation.y = pose.bodyTurnY;
+    // Canonical charming MOTE.png 3/4 heroic turn (+0.26 rad yaw!)
+    this.rig.rotation.y = 0.26 + pose.bodyTurnY;
 
     const breathScale = 1.0 + pose.breath * 0.018;
     this.body.torsoMesh.scale.set(breathScale, 1.0 + pose.breath * 0.012, breathScale);
 
-    this.headPivot.rotation.set(pose.headPitch, pose.headYaw, pose.headRoll);
+    // Playful canonical head tilt (slight chin-up, adorable rightward tilt matching MOTE.png!)
+    this.headPivot.rotation.set(pose.headPitch - 0.04, pose.headYaw - 0.12, pose.headRoll - 0.04);
 
-    this.body.leftArm.rotation.z = 0.08 - pose.armWaveL;
-    this.body.rightArm.rotation.z = 0.22 + pose.armWaveR;
+    this.body.leftArm.rotation.z = 0.05 - pose.armWaveL;
+    this.body.rightArm.rotation.z = 0.20 + pose.armWaveR;
 
     this.bellyOrrery.group.getWorldPosition(this._coreWorldPos);
     const pulse = pose.corePulse;
@@ -280,7 +291,7 @@ export class MoteOrganism {
       mat.uniforms.uCoreWorldPos.value.copy(this._coreWorldPos);
       mat.uniforms.uCorePulse.value = pulse;
       mat.uniforms.uRipple.value = pose.ripple;
-      mat.uniforms.uWaveSpeed.value = 1.15 * motionMult;
+      mat.uniforms.uWaveSpeed.value = 1.12 * motionMult;
     }
 
     this.motes.update(dt, time, motionMult);

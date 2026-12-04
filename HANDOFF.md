@@ -1,22 +1,22 @@
 # HANDOFF.md — Session-to-Session Handoff Ledger
 
-## Latest Session — 2026-12-04 (Antigravity)
+## Latest Session — 2026-12-04 (Antigravity — Pass 2: V4 → V6 Mockup-Fidelity Overhaul)
 
 ### What Was Accomplished
-1. **Dedicated Repository Created & Isolated**: Created public repository `https://github.com/nativesequence/mote` so Codex, Antigravity, and ChatGPT can iterate seamlessly on **Project MOTE — The Impossible Organism (MOTE B: The Living Universe)** with zero changes to `thingsunimagined.com` or `nativesequence.com`.
-2. **Canonical Visual Reference Archived**: Committed the approved mockup (`A 2`) at `docs/reference/MOTE.png` and codified every proportion, material, cosmic organ, and lighting decision in `ART_DIRECTION.md`.
-3. **Full 11-Document Continuity Suite Established**: Authored `AGENTS.md`, `PROJECT_MOTE.md`, `HANDOFF.md`, `ART_DIRECTION.md`, `ARCHITECTURE.md`, `STATE.md`, `NEXT.md`, `DECISIONS.md`, `EXPERIMENTS.md`, `PREVIEWS.md`, and `PERFORMANCE.md`.
-4. **Working Interactive 3D MOTE Built & Iterated Through 3 Visual Passes (V1 → V2 → V3)**:
-   - Built complete procedural Three.js (`r187`) + Vite 6 exhibition: sculpted chibi cosmic head, dual-chamber blown-glass torso, plump cosmic thighs, seamless tapered arms with flared glass sleeves & 5-fingered porcelain hands, grounded little feet, seamless fairy-cowl translucent hood, billowing scalloped gossamer cloak, curved analytical SDF glowing crescent eyes & cat-smile, upper-left hood spiral galaxy, tilted halo orbital ring with amber moons & pastel beads, and pulsing golden belly solar orrery.
-   - Built `BehaviorEngine` (`Joyful`, `Curious`, `Dreaming`, `Resonant`, breathing, solar heartbeat, blinking, gaze tracking, hover-petting shimmer, joyful click hop/cloak ripple), procedural Web Audio `CosmicAudio`, 3 studio lighting atmospheres (`Atelier`, `Gallery`, `Nocturne`), 4 camera presets (`Portrait`, `Galaxy`, `Core`, `Cloak`), `Calm` mode, `Hide UI` (`H`), and live diagnostics (`D`).
-   - Verified via zero-dependency headless Chrome CDP harness (`npm run build && npm run verify`) across 6 views: **0 console errors**, **88 draw calls**, **101.8k triangles**, `31.07 kB` gzipped app bundle.
-   - Configured isolated GitHub Pages workflow (`.github/workflows/deploy-pages.yml`).
+1. **Direct Mockup-Fidelity Cloak & Skin Overhaul (`MOTE.png`)**:
+   - **Cloak & Hood (`src/mote/geometry/CloakBuilder.js`, `src/mote/shaders/iridescentGlass.js`)**: Rebuilt the fairy hood into a single smooth continuous bell-dome with a snug V-arch forehead drape, wide left galaxy chamber, and rolled blown-glass front lip (eliminating the earlier double-bump crown notch). Rebuilt the cloak into a 180×64 **10-lobe deeply fluted U-scalloped organza skirt** with rounded lower-left cuff curl and a compact S-curved left shoulder wing. Added `aCavity` shading so flute valleys refract cool icy-cyan/violet while rounded bottom petals pool warm peach-gold glass caustics.
+   - **Cosmic Crystal Skin & Subsurface Porcelain (`src/mote/geometry/BodyBuilder.js`, `src/mote/shaders/innerUniverse.js`)**: Deepened the dark cosmic body/head into jewel-like blown obsidian-indigo crystal with swirling golden cosmic veins, 5-layer diamond parallax stars, icy-sky/champagne rim reflections, and scaled down chest specular glare (`specScale: 0.22`) so the dark starry chest and golden belly orrery shine cleanly. Replaced flat-white hands/feet with a custom **subsurface-scattered warm porcelain-lavender skin shader** (`createPorcelainSkinMaterial`), added plump crystal-bubble thighs with pointed glass ankle petals, luminous flared bell-sleeves, and canonical `MOTE.png` 3/4 stance (`rig.rotation.y = 0.26`).
+   - **Cosmic Organs (`src/mote/MoteOrganism.js`, `src/mote/shaders/spiralGalaxy.js`, `src/mote/shaders/eyeGlow.js`)**: Steeply angled the hood spiral galaxy inside the left hood dome, lifted the halo orbital ring cleanly behind/around the crown above the eyes, and boldened the glowing tilted crescent eyes + warm rose-magenta bloom halo.
+2. **Verified & Deployed**:
+   - Verified in real headless Chrome via `npm run build && npm run verify`: **0 console errors**, **86 draw calls**, **128.6k triangles**, `32.84 kB` gzipped app bundle.
+   - Deployed live to isolated GitHub Pages preview: `https://nativesequence.github.io/mote/`.
+   - Verified zero changes to `nativesequence/things-unimagined` or `nativesequence/native-sequence`.
+
+### Earlier Session — 2026-12-04 (Antigravity — Pass 1: M0–M2 Foundation, V1 → V3)
+- Created dedicated public repo `https://github.com/nativesequence/mote`, committed `docs/reference/MOTE.png`, authored the complete 11-document cross-agent continuity suite, established `.github/workflows/deploy-pages.yml`, built the interactive Three.js organism + `BehaviorEngine` + `CosmicAudio` + `MuseumControls` + zero-dep CDP verifier, and resolved linear-space HDR bloom calibration (V1→V3).
 
 ### How Codex (or Next Agent) Should Resume Immediately
-1. Read `AGENTS.md` through `PERFORMANCE.md` and inspect `docs/reference/MOTE.png`.
-2. Run `npm install && npm run build && npm run verify` and inspect `.verification/01-hero-atelier.png` through `06-gallery-curious.png` to anchor on the exact current visual baseline.
-3. Pick up from **M3 — Sculptural & Optical Realism Refinement** in `NEXT.md`:
-   - Start with inner cosmic ear-swirls under the translucent hood cheek drapes and richer glass caustic refraction along the scalloped cloak lobes (`CloakBuilder.js` + `iridescentGlass.js`).
-   - Then implement direct halo-moon hover perturbation and belly-core tap resonance (`M4`).
-4. Do **not** replace the linear-space dual-pass thin-film glass pipeline (`ADR-003`) or the analytical curved SDF face patch (`ADR-004`) without documented experimental evidence.
-5. Do **not** touch `nativesequence/things-unimagined` or `nativesequence/native-sequence`.
+1. Read `AGENTS.md` through `PERFORMANCE.md` and compare `docs/reference/MOTE.png` with `.verification/01-hero-atelier.png` (run `npm run build && npm run verify`).
+2. Continue from **M3/M4** in `NEXT.md`: direct halo-moon hover perturbation, belly-core tap resonance wave, optional `?renderer=webgpu` TSL exploration, and Things Unimagined embed contract.
+3. Preserve the linear-space dual-pass organza glass shader (`ADR-003`), subsurface porcelain skin shader, and curved analytical SDF face patch (`ADR-004`).
+4. Do **not** touch `nativesequence/things-unimagined` or `nativesequence/native-sequence`.

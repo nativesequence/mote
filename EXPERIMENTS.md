@@ -20,3 +20,12 @@
 - **Hypothesis**: Applying asymmetric X-offset all the way to `v = 0` pinched the top of the glass hood dome, and `floor(vLocalPos * 26.0)` created small square voxel sparkles on curved rear glass.
 - **Outcome (Success)**: Multiplying asymmetric hood terms by `poleSmooth = sin(min(1, v * 2.2) * PI/2)` removed the crown seam completely, and replacing cell-floor sparkles with smooth 3D radial distance inside hashed cells eliminated square artifacts.
 - **Status**: Adopted and retained.
+
+## EXP-005: V4 Mockup-Fidelity Overhaul — Sculpted Fluted Organza Cloak & Blown-Crystal Skin (2026-12-04)
+- **Motivation**: Direct owner critique comparing V3 against `docs/reference/MOTE.png` ("The mote mockup is way better. Especially the cloak. The 'skin' is way better too. Revise to make it look basically just like the mockup").
+- **Changes**:
+  - Rebuilt `CloakBuilder.js` with a V-arch brow hood + rolled blown-glass lip, a 160x64 11-flute deep-ruffled organza skirt with upturned left trumpet curl, an S-curved floating left shoulder wing, and two delicate translucent front coat lapels.
+  - Upgraded `iridescentGlass.js` with thick-glass dark violet refraction tinting inside folds, `aCavity` icy-cyan valley shading vs. warm peach-gold scallop hem caustics.
+  - Upgraded `innerUniverse.js` to deep obsidian-indigo blown crystal with swirling golden cosmic veins, vivid 5-layer diamond stars, and icy-blue/champagne curved glass reflections.
+  - Replaced chalky white feet/hands with a custom subsurface-scattered porcelain-lavender skin shader (`createPorcelainSkinMaterial`), added pointed crystal ankle petals, plump crystal thighs, luminous bell sleeves, inner ear-scroll orb, back-crowning halo ring, and canonical 3/4 heroic stance.
+- **Status**: Verifying visually in V4 captures.

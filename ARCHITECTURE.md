@@ -19,13 +19,13 @@ src/
 │   ├── MoteOrganism.js           # Master hierarchy, material layering, renderOrder orchestration
 │   ├── BehaviorEngine.js         # Mood targets, breathing, heartbeat, blinking, gaze, petting, hop
 │   ├── geometry/
-│   │   ├── BodyBuilder.js        # Sculpted chibi head, dual-chamber torso, thighs, feet, sleeves & 5-finger hands
-│   │   ├── CloakBuilder.js       # Parametric fairy-cowl glass hood, scalloped billowing cloak, shoulder veil
+│   │   ├── BodyBuilder.js        # Sculpted chibi head, dual-chamber torso, crystal thighs, ankle petals, subsurface porcelain hands/feet & bell sleeves
+│   │   ├── CloakBuilder.js       # Seamless V-arch fairy hood + rolled glass lip, 10-lobe U-scalloped fluted cloak & S-wing shawl
 │   │   ├── FaceBuilder.js        # Curved face-surface patch conforming to sculpted inner head
 │   │   └── CosmosBuilder.js      # Hood spiral galaxy, halo orbital rings + moons, belly solar orrery, motes
 │   └── shaders/
-│       ├── innerUniverse.js      # Linear-space 4-layer refracted 3D parallax starfield + FBM nebula
-│       ├── iridescentGlass.js    # Linear-space thin-film Fresnel glass + vertex cloth wave + pinpoint glints
+│       ├── innerUniverse.js      # Linear-space 5-layer refracted 3D parallax starfield + obsidian/sapphire nebula + golden veins
+│       ├── iridescentGlass.js    # Linear-space liquid glass with refraction tinting, flute cavity cyan valleys & peach-gold hem caustics
 │       ├── eyeGlow.js            # Analytical SDF morphing crescent/curious eyes + cat-smile + HDR bloom halo
 │       ├── spiralGalaxy.js       # Multi-arm logarithmic spiral galaxy with dark cosmic dust backing
 │       └── solarCore.js          # Volumetric pulsing belly star-heart + 4-point starlight flare

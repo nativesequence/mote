@@ -70,8 +70,8 @@ const fragmentShader = /* glsl */ `
     return v;
   }
 
-  // Razor-crisp glittering 3D volumetric starfield matching MOTE.png's rich starry interior!
-  vec3 starLayer(vec3 p, float scale, float seed, float time, float densityBoost) {
+  // Jewel-like sparkling 3D starfield matching MOTE.png's rich cosmic crystal skin!
+  vec3 starLayer(vec3 p, float scale, float seed, float time, float densityBoost, float brightBoost) {
     vec3 sp = p * scale + seed;
     vec3 cell = floor(sp);
     vec3 local = fract(sp) - 0.5;
@@ -80,21 +80,22 @@ const fragmentShader = /* glsl */ `
     vec3 starOffset = (rnd - 0.5) * 0.66;
     float dist = length(local - starOffset);
 
-    float size = mix(0.024, 0.068, pow(rnd.x, 3.2));
-    float twinkle = 0.68 + 0.32 * sin(time * (1.8 + rnd.y * 3.8) + rnd.z * 6.2831);
-    float mask = step(1.0 - clamp(uStarDensity * densityBoost, 0.0, 0.92), rnd.z);
+    float size = mix(0.022, 0.088, pow(rnd.x, 3.0));
+    float twinkle = 0.72 + 0.28 * sin(time * (2.0 + rnd.y * 3.8) + rnd.z * 6.2831);
+    float mask = step(1.0 - clamp(uStarDensity * densityBoost, 0.0, 0.94), rnd.z);
 
     float core = smoothstep(size, 0.0, dist);
-    float halo = smoothstep(size * 2.8, 0.0, dist) * 0.24;
-    float intensity = (core * 1.55 + halo) * twinkle * mask;
+    float halo = smoothstep(size * 3.0, 0.0, dist) * 0.30;
+    float intensity = (core * 1.9 + halo) * twinkle * mask * brightBoost;
 
-    // Vivid cosmic starlight tints: brilliant ice-blue-white, warm champagne gold, violet-rose
+    // Brilliant starry palette: diamond ice-white, warm champagne gold, sapphire blue, soft rose
     vec3 starTint = mix(
-      vec3(0.68, 0.88, 1.35),
-      vec3(1.30, 0.96, 0.58),
+      vec3(0.65, 0.90, 1.55),
+      vec3(1.55, 1.12, 0.62),
       rnd.y
     );
-    starTint = mix(starTint, vec3(1.25, 0.62, 0.95), step(0.80, rnd.x));
+    starTint = mix(starTint, vec3(1.45, 0.72, 1.15), step(0.80, rnd.x));
+    starTint = mix(starTint, vec3(1.6, 1.55, 1.7), step(0.92, rnd.y));
     return starTint * intensity;
   }
 
@@ -102,70 +103,88 @@ const fragmentShader = /* glsl */ `
     vec3 N = normalize(vWorldNormal);
     vec3 V = normalize(cameraPosition - vWorldPos);
     float NdotV = clamp(dot(N, V), 0.0, 1.0);
-    float fresnel = pow(1.0 - NdotV, 2.8);
-    float sharpFresnel = pow(1.0 - NdotV, 5.4);
+
+    // Blown-glass Fresnel curve: deep obsidian center, crisp crystal-bubble reflections at edges!
+    float fresnelMid   = pow(1.0 - NdotV, 2.3);
+    float fresnelSharp = pow(1.0 - NdotV, 5.2);
 
     vec3 viewRay = normalize(vWorldPos - cameraPosition);
-    vec3 refracted = refract(viewRay, N, 0.76);
+    vec3 refracted = refract(viewRay, N, 0.74);
     if (length(refracted) < 0.001) refracted = viewRay;
 
-    float swirl = uTime * 0.05;
+    float swirl = uTime * 0.045;
     mat2 rot = mat2(cos(swirl), -sin(swirl), sin(swirl), cos(swirl));
-    vec3 baseCoord = vLocalPos * 2.8;
+    vec3 baseCoord = vLocalPos * 3.1;
     baseCoord.xz = rot * baseCoord.xz;
 
-    vec3 nebPos1 = baseCoord + refracted * 0.24;
-    vec3 nebPos2 = baseCoord * 1.65 + refracted * 0.52 + vec3(0.0, -uTime * 0.035, uTime * 0.025);
+    vec3 nebPos1 = baseCoord + refracted * 0.22;
+    vec3 nebPos2 = baseCoord * 1.75 + refracted * 0.50 + vec3(0.0, -uTime * 0.03, uTime * 0.025);
 
     float n1 = fbm(nebPos1);
-    float n2 = fbm(nebPos2 + vec3(n1 * 1.45));
-    float ridge = pow(clamp(1.0 - abs(n2 * 2.0 - 1.0), 0.0, 1.0), 2.6);
+    float n2 = fbm(nebPos2 + vec3(n1 * 1.55));
+    float ridge = pow(clamp(1.0 - abs(n2 * 2.0 - 1.0), 0.0, 1.0), 3.0);
+    float filament = pow(clamp(1.0 - abs(n1 * 2.0 - 1.0), 0.0, 1.0), 4.2);
 
-    // Rich velvety midnight-indigo & sapphire-violet cosmos (eliminates brownish cast!)
-    vec3 deepAbyss = vec3(0.0022, 0.0018, 0.011);
-    vec3 cosmicIndigo = vec3(0.011, 0.008, 0.044);
-    vec3 nebulaViolet = vec3(0.052, 0.016, 0.112);
-    vec3 roseNebula = vec3(0.115, 0.022, 0.095);
-    vec3 sapphireWisp = vec3(0.018, 0.058, 0.155);
+    // Ultra-rich obsidian-indigo & jewel-sapphire-violet nebula core (matched directly to MOTE.png's crystal skin!)
+    vec3 deepObsidian  = vec3(0.0015, 0.0012, 0.008);
+    vec3 midnightBlue  = vec3(0.010, 0.009, 0.046);
+    vec3 jewelViolet   = vec3(0.056, 0.014, 0.125);
+    vec3 magentaNebula = vec3(0.155, 0.026, 0.115);
+    vec3 sapphireMist  = vec3(0.024, 0.088, 0.215);
+    vec3 goldenDust    = vec3(0.32, 0.16, 0.06);
 
-    vec3 col = mix(deepAbyss, cosmicIndigo, smoothstep(0.24, 0.78, n1));
-    col = mix(col, nebulaViolet, smoothstep(0.46, 0.86, n2) * 0.82);
-    col += roseNebula * ridge * 0.36;
-    col += sapphireWisp * pow(n1 * n2, 1.75) * 0.78;
+    vec3 col = mix(deepObsidian, midnightBlue, smoothstep(0.22, 0.78, n1));
+    col = mix(col, jewelViolet, smoothstep(0.45, 0.85, n2) * 0.85);
+    col += magentaNebula * ridge * 0.48;
+    col += sapphireMist * pow(n1 * n2, 1.65) * 0.95;
 
-    // 5-layer dense sparkling 3D parallax starfield!
+    // Subtle swirling golden cosmic veins/filaments inside the body & thighs (exact MOTE.png detail!)
+    col += goldenDust * filament * mix(0.68, 0.18, uIsHead) * (0.45 + 0.55 * smoothstep(0.4, 0.85, n2));
+
+    // Dense 5-layer glittering parallax starfield (hero sparkle gems + fine cosmic stardust!)
     vec3 stars = vec3(0.0);
-    stars += starLayer(vLocalPos + refracted * 0.08, 12.5, 1.3, uTime, 0.56) * 0.95;
-    stars += starLayer(vLocalPos + refracted * 0.20, 18.5, 7.9, uTime, 0.62) * 0.85;
-    stars += starLayer(vLocalPos + refracted * 0.34, 26.0, 19.4, uTime, 0.68) * 0.72;
-    stars += starLayer(vLocalPos + refracted * 0.50, 35.0, 31.7, uTime, 0.72) * 0.58;
-    stars += starLayer(vLocalPos + refracted * 0.68, 46.0, 47.2, uTime, 0.74) * 0.42;
-    col += stars * (0.76 + 0.38 * NdotV);
+    stars += starLayer(vLocalPos + refracted * 0.06, 10.5, 1.3, uTime, 0.42, 1.25);
+    stars += starLayer(vLocalPos + refracted * 0.16, 16.5, 7.9, uTime, 0.62, 1.05);
+    stars += starLayer(vLocalPos + refracted * 0.28, 24.5, 19.4, uTime, 0.72, 0.90);
+    stars += starLayer(vLocalPos + refracted * 0.42, 34.0, 31.7, uTime, 0.78, 0.72);
+    stars += starLayer(vLocalPos + refracted * 0.58, 46.0, 47.2, uTime, 0.80, 0.55);
+    col += stars * (0.82 + 0.35 * NdotV);
 
-    // Subtle localized golden radiance right around MOTE's belly solar heart (no muddy brown wash!)
+    // Warm internal amber-gold illumination radiating inside the crystal belly & plump glass thighs!
     float distToCore = length(vWorldPos - uCoreWorldPos);
-    float coreTight = exp(-distToCore * distToCore * 14.0);
-    float coreMid = exp(-distToCore * 4.2);
-    vec3 coreLight = vec3(0.55, 0.22, 0.09) * (coreTight * 0.68 + coreMid * 0.14) * uCorePulse;
-    col += coreLight * mix(1.0, 0.08, uIsHead);
+    float coreInner = exp(-distToCore * distToCore * 13.5);
+    float coreThighCaustic = exp(-distToCore * 2.9) * (0.35 + 0.65 * fresnelMid);
+    vec3 coreLight = vec3(0.85, 0.36, 0.14) * (coreInner * 0.75 + coreThighCaustic * 0.36) * uCorePulse;
+    col += coreLight * mix(1.0, 0.06, uIsHead);
 
-    // Cool sapphire-lavender blown-glass edge reflection matching MOTE.png's cosmic crystal skin
-    vec3 rimViolet = vec3(0.14, 0.10, 0.28);
-    vec3 rimRose = vec3(0.26, 0.12, 0.24);
-    float sideMix = clamp(dot(N, normalize(vec3(0.42, -0.25, 0.68))) * 0.5 + 0.5, 0.0, 1.0);
-    col += mix(rimViolet, rimRose, sideMix * 0.45) * fresnel * 0.78;
-    col += vec3(0.48, 0.44, 0.64) * sharpFresnel * 0.62;
+    // Blown-glass skin reflections: rich obsidian center, crisp icy-blue & champagne-gold crystal edges (MOTE.png!)
+    vec3 rimSky  = vec3(0.20, 0.32, 0.65);
+    vec3 rimGold = vec3(0.76, 0.44, 0.24);
+    vec3 rimRose = vec3(0.48, 0.18, 0.42);
+    float warmMask = clamp(dot(N, normalize(vec3(0.52, -0.45, 0.55))) * 0.5 + 0.5, 0.0, 1.0);
+    float topMask  = clamp(dot(N, normalize(vec3(-0.35, 0.85, 0.38))) * 0.5 + 0.5, 0.0, 1.0);
 
-    // Refined studio glass highlights (tighter exponent so no wide white vertical stripe on torso)
-    vec3 L1 = normalize(vec3(-0.55, 0.78, 0.60));
+    vec3 glassRim = mix(rimSky, rimGold, warmMask * mix(0.82, 0.26, uIsHead));
+    glassRim = mix(glassRim, rimRose, (1.0 - topMask) * 0.32);
+    col += glassRim * fresnelMid * mix(0.68, 0.38, uIsHead);
+    col += vec3(0.82, 0.80, 0.98) * fresnelSharp * 0.78;
+
+    // Crisp liquid-crystal specular glints (sharp curved bubble reflections, never milky wash!)
+    vec3 L1 = normalize(vec3(-0.48, 0.78, 0.66));
     vec3 H1 = normalize(L1 + V);
-    float spec1 = pow(max(dot(N, H1), 0.0), 110.0) * 0.46;
+    float spec1 = pow(max(dot(N, H1), 0.0), 180.0) * 0.88;
 
-    vec3 L2 = normalize(vec3(0.68, 0.32, 0.52));
+    vec3 L2 = normalize(vec3(0.66, 0.34, 0.58));
     vec3 H2 = normalize(L2 + V);
-    float spec2 = pow(max(dot(N, H2), 0.0), 64.0) * 0.18;
+    float spec2 = pow(max(dot(N, H2), 0.0), 88.0) * 0.32;
 
-    col += vec3(0.86, 0.84, 0.96) * spec1 + vec3(0.58, 0.52, 0.85) * spec2;
+    vec3 L3 = normalize(vec3(-0.22, -0.62, 0.72));
+    vec3 H3 = normalize(L3 + V);
+    float spec3 = pow(max(dot(N, H3), 0.0), 48.0) * 0.28 * (1.0 - uIsHead);
+
+    col += vec3(1.12, 1.08, 1.22) * spec1;
+    col += vec3(0.65, 0.72, 1.12) * spec2;
+    col += vec3(1.05, 0.70, 0.44) * spec3;
     col *= uBrightness;
 
     gl_FragColor = vec4(col, 1.0);
@@ -176,7 +195,7 @@ export function createInnerUniverseMaterial({ isHead = false, starDensity = 1.0 
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
-      uCoreWorldPos: { value: new THREE.Vector3(0, 0.85, 0.26) },
+      uCoreWorldPos: { value: new THREE.Vector3(0.04, 0.82, 0.24) },
       uCorePulse: { value: 1.0 },
       uBrightness: { value: 1.0 },
       uIsHead: { value: isHead ? 1.0 : 0.0 },
