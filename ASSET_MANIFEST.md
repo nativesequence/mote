@@ -16,3 +16,5 @@ The user designates MOTE as original Things Unimagined IP. No third-party redist
 | production/assets.sha256 | Exact per-file integrity ledger for all rebirth art, native sources and outputs. |
 | assets/mote/exports/diagnostics/M2-anatomy-004.glb | Geometry interchange test, reimported in Blender. No runtime or cinematic approval. Native source and shaders in the corresponding .blend. |
 | production/facial_groom.py, production/hood_fit.py | Authored editable fibers and removable violet cowl silhouette fitting. Their geometry and materials are also embedded in the native scene. |
+| references/original/M2-Rebirth-1448.png | The same locked sheet as supplied by the owner on 2026-12-04 at 1448 × 1086 lossless PNG, SHA-256 63a82cb6e8ee6144431c0c691d4cb0ab5aa3f0933f140981c373cbd6a587e477. Mean absolute difference against the 1280 × 960 JPEG after resampling is 3.6/255, so it is the same artwork at higher resolution. Use it for close study; JPEG pixel coordinates in production/references.py remain valid for the JPEG only. |
+| assets/mote/renders/006-audit-sheet.png | Six-camera independent audit of revision 006 with denoising, rendered during recovery. |

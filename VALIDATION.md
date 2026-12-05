@@ -12,3 +12,19 @@ Revision 004. The hero camera uses twelve named features, robust least squares a
 005. The fitted violet cowl frames the face for silhouette inspection. The outer corner residual moved from 22.6 to 7.4 pixels on the near eye and from 20.5 to 2.1 on the far eye after rotating the orbital planes. The near lower lid still misses by about 23 pixels. In the hero render the left temple breaks through the cowl, the eye highlights read dull and the cheek lacks the plush plane transition in the drawing. Next correct cowl clearance at the evaluated mesh, reshape lower lids, reduce mouth width and validate the optical highlights under moving cameras.
 
 006. The camera-left scalp breakthrough has cleared in the registered hero render. The native groom and shifted cheek volume give a finer facial edge. The upper and lower eyelids still meet at angular corners, and the two eyes do not appear focused on one object. The hand-picked point residual can improve at one corner while worsening elsewhere. Compare continuous opening outlines from both the hero and turnaround before accepting this face.
+
+## Independent recovery audit, 2026-12-04 (Claude Fable 5.2, Perplexity Computer)
+
+Fresh clone of rebirth/m2-the-explorer at 0a2f820. Local and remote heads matched, the working tree was clean, all seven LFS objects downloaded and `sha256sum -c production/assets.sha256` passed. No uncommitted or unsynchronized work from earlier sessions was reachable; the repository is the complete recoverable state.
+
+Revision 006 was reopened in the official Blender 4.3.2 build and rendered from front, three-quarter, side, back, three-quarter rear and face cameras (`assets/mote/renders/006-audit-sheet.png`). Findings, judged against the locked sheet:
+
+- Phase 0 is complete. Phase 1 is partial. Phases 2 and 3 had not started: there is no finished hood, cloak, goggles, embroidery, scarf, clasp, boots, pack, lantern, appendage or galaxy torso geometry anywhere in the repository.
+- Face, geometry: the lid openings are almond shaped with a height to width ratio near 0.72; the sheet shows round openings near 0.9. The skull reads tall with a deep chin; the sheet shows a wide low mochi mass whose widest point is the cheek below the eye line. No lilac fringe or side locks exist.
+- Face, material: irises are saturated magenta with a small pupil; the sheet shows a near-black centre, a pupil around half the iris diameter, an amber lower crescent and a violet outer ring. Skin is clean but lacks the plush fibre read at body scale.
+- Body: an undressed sculpt base with slim legs. No boots, no fur cuffs.
+- Hood: a removable fitting shell only, without rim band, point, ornament or goggles.
+- Studio: the infinity cove occludes the back and three-quarter rear cameras, so no turnaround was possible in the stored scene.
+- Evidence quality: earlier renders were 512 px, 32 samples and undenoised because the Debian build lacked OpenImageDenoise. The official build provides it.
+
+No likeness score is assigned to 006. Its validated techniques (analytic cranium with projected lid and lip loops, separated pigment and tear surfaces, BVH clearance fitting, grown fibre groom) carry forward into the full-character master builder under production/m2/.
